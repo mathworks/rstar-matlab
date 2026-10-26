@@ -11,7 +11,7 @@ plan('test') = TestTask('tests', SourceFiles = 'tbx/rstar', ...
     TestResults = 'public/results.html', ...
     CodeCoverageResults=["public/coverage.xml", "public/coverage.html"]);
 plan('doc') = DocMakerTask("tbx\doc\*.md");
-plan("package").Dependencies = ["check", "test", "doc"];
+plan("package").Dependencies = ["check", "test", "doc", "generatecontents"];
 end
 
 function packageTask(context)
@@ -48,4 +48,33 @@ function files = toolboxFiles(packageFolder)
 fileInfo = dir(fullfile(packageFolder, "**", "*"));
 fileInfo = fileInfo(~[fileInfo.isdir]);
 files = string(fullfile({fileInfo.folder}, {fileInfo.name}))';
+end
+
+function generatecontentsTask(~)
+
+projectRoot = currentProject().RootFolder;
+templateFile = fullfile(projectRoot, "Contents.inc");
+contentsFile = fullfile(projectRoot, "tbx", "rstar", "Contents.m");
+tag = getenv('RSTAR');
+if isempty(tag)
+    error('rstar:build', 'pelase set the version with setenv("RSTAR", "va.b.c"). This will be taken from GitHub actions')
+end
+version = extractAfter(getenv('GITHUB_REF_NAME'), 'v');
+
+dateText = string(datetime("today", Format="dd-MMM-yyyy", Locale="en_US"));
+
+contents = string(fileread(templateFile));
+contents = replace(contents, "@VERSION@", version);
+contents = replace(contents, "@DATE@", dateText);
+if contains(contents, ["@VERSION@", "@DATE@"])
+    error("rdata:ContentsTemplate", ...
+        "Contents.inc contains an unreplaced release placeholder.")
+end
+
+fileId = fopen(contentsFile, "w");
+if fileId < 0
+    error("rdata:ContentsWrite", "Unable to write %s.", contentsFile)
+end
+cleanup = onCleanup(@() fclose(fileId));
+fprintf(fileId, "%s", contents);
 end

@@ -9,12 +9,17 @@ on:
       - "v*.*.*"
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   package:
     runs-on: ubuntu-latest
     steps:
+      - name: Validate release tag
+        shell: bash
+        run: |
+          [[ "${GITHUB_REF_NAME}" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+
       - uses: actions/checkout@v7
 
       - name: Set up MATLAB
@@ -27,6 +32,8 @@ jobs:
         uses: matlab-actions/run-build@v3
         with:
           tasks: package
+          env:
+            RSTAR: ${{ github.ref_name }}
 
       - name: Upload toolbox
         uses: actions/upload-artifact@v7
