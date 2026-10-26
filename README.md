@@ -1,4 +1,4 @@
-# Natural Rate of Interest (Rstar) MATLAB
+# Rstar: Natural Rate of Interest Estimation in MATLAB
 
 [![Rstar CI](https://github.com/ebenetce/RstarMatlab/actions/workflows/test.yml/badge.svg)](https://ebenetce.github.io/RstarMatlab/results.html)
 [![coverage](https://img.shields.io/badge/dynamic/xml?url=https://ebenetce.github.io/RstarMatlab/coverage.xml&query=round%28//coverage/@line-rate%2A100%29&suffix=%25&label=coverage)](https://ebenetce.github.io/RstarMatlab/coverage.html)
@@ -13,12 +13,22 @@ The toolbox is an independent MATLAB&reg; implementation. Current and real-time
 published inputs and estimates are provided by the
 [Federal Reserve Bank of New York](https://www.newyorkfed.org/research/policy/rstar).
 
+Rstar turns the multi-stage LW and HLW estimation procedure into a tested, reusable MATLAB workflow: supply a quarterly table, choose a published specification, and obtain filtered estimates and diagnostics. It is useful when you need to reproduce a vintage, update the estimates with new data, or apply the models consistently without maintaining a bespoke collection of estimation scripts.
+
+<div align="center">
+  <img src="media/HLW2023current.png" alt="Current HLW2023 estimates" width="50%">
+
+<em>Current U.S. natural-rate estimate from the COVID-adjusted Holston–Laubach–Williams (HLW2023) model, using the current New York Fed input vintage.</em>
+</div>
+
 ## Requirements
 
 - Econometrics Toolbox&trade;
+- Optimization Toolbox&trade;
+- Statistics and Machine Learning Toolbox&trade;
 
-The optional FRED input-recreation example also requires Datafeed Toolbox&trade; and
-a FRED API key stored in the MATLAB&reg; vault:
+The optional FRED&reg; input-recreation example also requires Datafeed Toolbox&trade; and
+a FRED&reg; API key stored in the MATLAB&reg; vault:
 
 ```matlab
 setSecret("FREDKEY", "your-fred-api-key")
@@ -73,7 +83,7 @@ Create a model with `rstar(modelName, options)` and configuration with
 ## Test and package
 
 Tests download the current NY Fed workbooks into a temporary cache on first
-use; no published Excel fixture is required in the repository.
+use.
 
 ```matlab
 buildtool test

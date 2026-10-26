@@ -1,5 +1,3 @@
-# Copyright 2026 The MathWorks, Inc.
-
 # Laubach-Williams (LW)
 
 `LW` implements the original Laubach-Williams natural-rate estimator.
@@ -51,3 +49,7 @@ legend(Location="southwest")
 
 Laubach, T., and J. C. Williams (2003). "Measuring the Natural Rate of
 Interest." *Review of Economics and Statistics*, 85(4), 1063-1070.
+
+---
+
+Copyright 2026 The MathWorks, Inc.

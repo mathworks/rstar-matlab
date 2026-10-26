@@ -1,5 +1,3 @@
-# Copyright 2026 The MathWorks, Inc.
-
 # Rstar toolbox
 
 Rstar estimates the natural rate of interest with the Laubach-Williams (LW)
@@ -10,10 +8,6 @@ The [New York Fed r-star page](https://www.newyorkfed.org/research/policy/rstar)
 publishes current and real-time estimate workbooks. The examples below use the
 current U.S. inputs from that page to reproduce the corresponding filtered
 natural-rate and trend-growth series.
-
-## Requirements
-
-Rstar requires MATLAB, Econometrics Toolbox, and Optimization Toolbox.
 
 ## Models
 
@@ -119,3 +113,7 @@ International Economics*, 108(S1), S59-S75.
 Holston, K., T. Laubach, and J. C. Williams (2023). "Measuring the Natural
 Rate of Interest after COVID-19." *Federal Reserve Bank of New York Staff
 Reports*, no. 1063.
+
+---
+
+Copyright 2026 The MathWorks, Inc.

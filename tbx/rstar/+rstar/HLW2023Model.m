@@ -60,7 +60,7 @@ function results = estimateStage1HLW2023(data, config)
 %estimateStage1HLW2023 Estimate stage 1 of the COVID-adjusted HLW-2023 model.
 %
 %   results = rstar.estimateStage1HLW2023(data, config) estimates the potential-output
-%   model using an Econometrics Toolbox time-varying linear Gaussian state-space
+%   model using a time-varying linear Gaussian state-space
 %   model. data must contain gdp.log, inflation, and covid.ind.
 
 arguments

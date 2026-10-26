@@ -1,5 +1,3 @@
-# Copyright 2026 The MathWorks, Inc.
-
 # Holston-Laubach-Williams (HLW)
 
 `HLW` implements the original Holston-Laubach-Williams natural-rate
@@ -47,3 +45,7 @@ The stage-three result includes filtered and smoothed natural-rate, trend, and
 Holston, K., T. Laubach, and J. C. Williams (2017). "Measuring the Natural
 Rate of Interest: International Trends and Determinants." *Journal of
 International Economics*, 108(S1), S59-S75.
+
+---
+
+Copyright 2026 The MathWorks, Inc.
