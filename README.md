@@ -15,15 +15,11 @@ published inputs and estimates are provided by the
 
 Rstar turns the multi-stage LW and HLW estimation procedure into a tested, reusable MATLAB workflow: supply a quarterly table, choose a published specification, and obtain filtered estimates and diagnostics. It is useful when you need to reproduce a vintage, update the estimates with new data, or apply the models consistently without maintaining a bespoke collection of estimation scripts.
 
-<table align="center" width="50%">
-  <tr>
-    <td align="center">
-      <img src="media/HLW2023current.png" alt="Current HLW2023 estimates" width="100%">
-      <br>
-      <em>Current U.S. natural-rate estimate from the COVID-adjusted Holston–Laubach–Williams (HLW2023) model, using the current New York Fed input vintage.</em>
-    </td>
-  </tr>
-</table>
+<div align="center">
+  <img src="media/HLW2023current.png" alt="Current HLW2023 estimates" width="50%">
+  <br>
+  <em>Current U.S. natural-rate estimate from the COVID-adjusted Holston–Laubach–Williams (HLW2023) model, using the current New York Fed input vintage.</em>
+</div>
 
 ## Requirements
 
