@@ -17,9 +17,9 @@ Rstar turns the multi-stage LW and HLW estimation procedure into a tested, reusa
 
 <div align="center">
   <img src="media/HLW2023current.png" alt="Current HLW2023 estimates" width="50%">
-  <br>
-  <em>Current U.S. natural-rate estimate from the COVID-adjusted Holston–Laubach–Williams (HLW2023) model, using the current New York Fed input vintage.</em>
 </div>
+
+<p align="center" style="width: 50%; margin-left: auto; margin-right: auto;"><em>Current U.S. natural-rate estimate from the COVID-adjusted Holston–Laubach–Williams (HLW2023) model, using the current New York Fed input vintage.</em></p>
 
 ## Requirements
 
