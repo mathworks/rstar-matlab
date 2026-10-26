@@ -10,6 +10,7 @@ plan('check') = CodeIssuesTask(SourceFiles = 'tbx/rstar',WarningThreshold = 0);
 plan('test') = TestTask('tests', SourceFiles = 'tbx/rstar', ...
     TestResults = 'public/results.html', ...
     CodeCoverageResults=["public/coverage.xml", "public/coverage.html"]);
+plan('doc') = DocMakerTask("tbx\doc\*.md");
 plan("package").Dependencies = ["check", "test", "doc"];
 end
 
@@ -39,35 +40,6 @@ options.OutputFile = outputFile;
 options.ProductDependencies = "Econometrics Toolbox";
 options.ToolboxGettingStartedGuide = fullfile(context.Plan.RootFolder, 'tbx', 'doc', 'mfiles', 'GettingStarted.m');
 matlab.addons.toolbox.packageToolbox(options);
-end
-
-function docTask(~)
-%doc Build and index the toolbox HTML documentation.
-
-if isempty(ver("docmaker"))
-    websave("MATLAB_DocMaker.mltbx", ...
-        "https://github.com/mathworks/docmaker/releases/latest/download/MATLAB_DocMaker.mltbx");
-    cleanup = onCleanup(@() delete("MATLAB_DocMaker.mltbx"));
-    matlab.addons.install("MATLAB_DocMaker.mltbx", true);
-end
-
-documentationFolder = fullfile(currentProject().RootFolder, "tbx", "doc");
-resourcesFolder = fullfile(documentationFolder, "resources");
-if isfolder(resourcesFolder)
-    resourceFiles = dir(fullfile(resourcesFolder, "*"));
-    resourceFiles = resourceFiles(~[resourceFiles.isdir]);
-    if ~isempty(resourceFiles)
-        resourcePaths = fullfile({resourceFiles.folder}, {resourceFiles.name});
-        resourcePermissions = filePermissions(resourcePaths);
-        setPermissions(resourcePermissions, "Writable", true);
-    end
-end
-docdelete(documentationFolder)
-
-markdownFiles = fullfile(documentationFolder, "**", "*.md");
-htmlFiles = docconvert(markdownFiles);
-docrun(htmlFiles)
-docindex(documentationFolder)
 end
 
 function files = toolboxFiles(packageFolder)

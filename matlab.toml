@@ -1,4 +1,5 @@
 name = "Rstar"
+package = []
 
 [folders]
 path = [
@@ -8,3 +9,6 @@ path = [
 test = [
     "tests",
 ]
+
+[dependencies]
+MATLABDocMaker = {version = ">=0.8.*", id = "ae82d5d2-45be-4fc5-a01b-70d8bb905ca2"}
