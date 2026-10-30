@@ -2,8 +2,8 @@ function stage = estimateLWStage(data, options, is2023, stageNumber, lambdaG, la
 %estimateLWStage Estimate one stage of a Laubach-Williams specification.
 %
 %   The shared rstar.Model workflow invokes this dispatcher once for each
-%   stage. The numerical implementations remain local to this file so LW
-%   and LW-2023 use exactly the same source code.
+%   stage. Shared stage implementations and internal mapping helpers keep
+%   the original and COVID-adjusted LW model differences explicit.
 %
 %   Copyright 2026 The MathWorks, Inc.
 
@@ -318,13 +318,12 @@ function [A, B, C, D, Mean0, Cov0, StateType, DeflateY] = ...
         initialCovariance, kappaSchedule, usesCovidAdjustments)
 %stage2Map Map stage-2 parameters to the LW state-space representation.
 %
-% The 2023 specification retains three lags of trend growth; the original
-% specification has one growth state.
+% The 2023 specification retains current growth and two growth lags; the
+% original specification has one growth state.
 
 outputLag1 = parameters(1);
 outputLag2 = parameters(2);
 interestRateSlope = parameters(3);
-growthSlope = parameters(5);
 phillipsSlope = parameters(8);
 outputGapStd = parameters(11);
 inflationStd = parameters(12);
@@ -339,9 +338,7 @@ end
 
 B = diag([potentialOutputStd, zeros(1,size(A,1)-1)]);
 B(4,4) = lambdaG * potentialOutputStd;
-C = [1,-outputLag1,-outputLag2,0,growthSlope/2,growthSlope/2
-     0,-phillipsSlope,0,0,0,0];
-C = C(:,1:size(A,1));
+C = rstar.internal.lwStage2ObservationMatrix(parameters, usesCovidAdjustments);
 D = rstar.utils.observationNoise(parameters, outputGapStd, inflationStd, ...
     kappaSchedule);
 

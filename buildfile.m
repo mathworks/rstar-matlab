@@ -59,7 +59,7 @@ tag = getenv('RSTAR');
 if isempty(tag)
     error('rstar:build', 'pelase set the version with setenv("RSTAR", "va.b.c"). This will be taken from GitHub actions')
 end
-version = extractAfter(getenv('GITHUB_REF_NAME'), 'v');
+version = extractAfter(tag, 'v');
 
 dateText = string(datetime("today", Format="dd-MMM-yyyy", Locale="en_US"));
 
