@@ -52,14 +52,6 @@ options.ToolboxGettingStartedGuide = fullfile(context.Plan.RootFolder, 'tbx', 'd
 matlab.addons.toolbox.packageToolbox(options);
 end
 
-function files = toolboxFiles(packageFolder)
-%toolboxFiles Return all files below the package folder.
-
-fileInfo = dir(fullfile(packageFolder, "**", "*"));
-fileInfo = fileInfo(~[fileInfo.isdir]);
-files = string(fullfile({fileInfo.folder}, {fileInfo.name}))';
-end
-
 function generatecontentsTask(~)
 
 projectRoot = currentProject().RootFolder;

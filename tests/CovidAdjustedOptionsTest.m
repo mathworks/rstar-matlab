@@ -23,6 +23,8 @@ classdef CovidAdjustedOptionsTest < matlab.unittest.TestCase
             testCase.verifyTrue(isnat(hlwOptions.SampleEnd));
             testCase.verifyTrue(isnat(lwOptions.SampleEnd));
             testCase.verifyEqual(hlwOptions.KappaInputs, lwOptions.KappaInputs);
+            testCase.verifyEqual(rstar.HLW2023Options.defaultKappaInputs(), ...
+                rstar.CovidAdjustedOptions.defaultKappaInputs());
         end
 
         function testNameValueOverride(testCase)
