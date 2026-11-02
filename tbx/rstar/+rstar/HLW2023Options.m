@@ -1,10 +1,10 @@
-classdef HLW2023Config < rstar.CovidAdjustedOptions
+classdef HLW2023Options < rstar.CovidAdjustedOptions
     %HLW2023Config Settings for the COVID-adjusted HLW 2023 specification.
     %
     %   Copyright 2026 The MathWorks, Inc.
 
     methods
-        function obj = HLW2023Config(nvArgs)
+        function obj = HLW2023Options(nvArgs)
             %HLW2023Config Construct configuration with name-value settings.
 
             arguments

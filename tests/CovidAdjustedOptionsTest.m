@@ -5,7 +5,7 @@ classdef CovidAdjustedOptionsTest < matlab.unittest.TestCase
 
     methods (Test)
         function testModelSpecificDefaults(testCase)
-            hlwOptions = rstar.HLW2023Config();
+            hlwOptions = rstar.HLW2023Options();
             lwOptions = rstar.LW2023Options();
 
             testCase.verifyEqual(hlwOptions.ModelName, "HLW2023");
@@ -27,14 +27,14 @@ classdef CovidAdjustedOptionsTest < matlab.unittest.TestCase
         function testAcceptsCustomOptimizationOptions(testCase)
             optimizationOptions = rstar.utils.maximumLikelihoodOptions( ...
                 MaxIterations=10000, MaxFunctionEvaluations=25000);
-            options = rstar.HLW2023Config(OptimizationOptions=optimizationOptions);
+            options = rstar.HLW2023Options(OptimizationOptions=optimizationOptions);
 
             testCase.verifyEqual(options.OptimizationOptions.MaxIterations, 10000);
             testCase.verifyEqual(options.OptimizationOptions.MaxFunctionEvaluations, 25000);
         end
 
         function testFixedPhiIsRequiredWhenNotEstimated(testCase)
-            testCase.verifyError(@() rstar.HLW2023Config(EstimatePhi=false), ...
+            testCase.verifyError(@() rstar.HLW2023Options(EstimatePhi=false), ...
                 "rstar:CovidAdjustedOptions:MissingFixedPhi");
         end
     end

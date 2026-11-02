@@ -41,7 +41,7 @@ classdef PrepareQuarterlyDataTest < matlab.unittest.TestCase
         function testUsesTimetableRowTimes(testCase)
             dates = datetime(2018, 1, 1) + calquarters((0:23)');
             data = timetable(dates, (1:24)', VariableNames="value");
-            options = rstar.HLW2023Config(SampleStart=datetime(2020, 1, 1));
+            options = rstar.HLW2023Options(SampleStart=datetime(2020, 1, 1));
 
             actual = rstar.utils.prepareQuarterlyData(data, options, 8);
 
@@ -52,7 +52,7 @@ classdef PrepareQuarterlyDataTest < matlab.unittest.TestCase
 
         function testSupportsFourQuarterPresample(testCase)
             data = quarterlyData("date", 2020, 13);
-            options = rstar.HLW2023Config(SampleStart=datetime(2021, 1, 1));
+            options = rstar.HLW2023Options(SampleStart=datetime(2021, 1, 1));
 
             actual = rstar.utils.prepareQuarterlyData(data, options, 4);
 
@@ -62,7 +62,7 @@ classdef PrepareQuarterlyDataTest < matlab.unittest.TestCase
 
         function testAppliesExplicitSampleEnd(testCase)
             data = quarterlyData("date", 2018, 24);
-            options = rstar.HLW2023Config(SampleStart=datetime(2020, 1, 1), ...
+            options = rstar.HLW2023Options(SampleStart=datetime(2020, 1, 1), ...
                 SampleEnd=datetime(2022, 1, 1));
 
             actual = rstar.utils.prepareQuarterlyData(data, options, 8);
@@ -75,7 +75,7 @@ classdef PrepareQuarterlyDataTest < matlab.unittest.TestCase
             data = table([datetime(2018, 1, 1); datetime(2018, 4, 1); ...
                 datetime(2018, 10, 1)], [1; 2; 3], ...
                 VariableNames=["date", "value"]);
-            options = rstar.HLW2023Config(SampleStart=datetime(2020, 1, 1));
+            options = rstar.HLW2023Options(SampleStart=datetime(2020, 1, 1));
 
             testCase.verifyError(@() rstar.utils.prepareQuarterlyData(data, options, 8), ...
                 "rstar:utils:prepareQuarterlyData:IrregularDates");

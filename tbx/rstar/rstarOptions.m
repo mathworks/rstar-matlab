@@ -23,6 +23,6 @@ function options = rstarOptions(modelName, varargin)
         case "HLW"
             options = rstar.HLWOptions(varargin{:});
         case "HLW2023"
-            options = rstar.HLW2023Config(varargin{:});
+            options = rstar.HLW2023Options(varargin{:});
     end
 end

@@ -13,7 +13,7 @@ classdef HLW2023Model < rstar.Model
             %HLW2023Model Construct the HLW-2023 estimator.
 
             arguments
-                options (1,1) rstar.HLW2023Config
+                options (1,1) rstar.HLW2023Options
             end
 
             obj@rstar.Model(options);
@@ -65,7 +65,7 @@ function results = estimateStage1HLW2023(data, config)
 
 arguments
     data table
-    config (1,1) rstar.HLW2023Config = rstar.HLW2023Config
+    config (1,1) rstar.HLW2023Options = rstar.HLW2023Options
 end
 
 requiredVariables = ["gdp.log", "inflation", "covid.ind"];
@@ -226,7 +226,7 @@ function results = estimateStage2HLW2023(data, config, lambdaG)
 
 arguments
     data table
-    config (1,1) rstar.HLW2023Config
+    config (1,1) rstar.HLW2023Options
     lambdaG (1,1) double {mustBeFinite, mustBeNonnegative}
 end
 
@@ -425,7 +425,7 @@ function results = estimateStage3HLW2023(data, config, lambdaG, lambdaZ)
 
 arguments
     data table
-    config (1,1) rstar.HLW2023Config
+    config (1,1) rstar.HLW2023Options
     lambdaG (1,1) double {mustBeFinite, mustBeNonnegative}
     lambdaZ (1,1) double {mustBeFinite, mustBeNonnegative}
 end

@@ -17,7 +17,7 @@ classdef rstarInterfaceTest < matlab.unittest.TestCase
             testCase.verifyClass(lw, "rstar.LWOptions");
             testCase.verifyClass(lw2023, "rstar.LW2023Options");
             testCase.verifyClass(hlw, "rstar.HLWOptions");
-            testCase.verifyClass(hlw2023, "rstar.HLW2023Config");
+            testCase.verifyClass(hlw2023, "rstar.HLW2023Options");
         end
 
         function testFactoryReturnsHLWModel(testCase)
