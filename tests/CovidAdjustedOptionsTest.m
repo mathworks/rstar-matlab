@@ -46,8 +46,21 @@ classdef CovidAdjustedOptionsTest < matlab.unittest.TestCase
         end
 
         function testFixedPhiIsRequiredWhenNotEstimated(testCase)
-            testCase.verifyError(@() rstar.HLW2023Options(EstimatePhi=false), ...
-                "rstar:CovidAdjustedOptions:MissingFixedPhi");
+            for modelName = ["LW2023", "HLW2023"]
+                testCase.verifyError(@() rstarOptions(modelName, EstimatePhi=false), ...
+                    "rstar:CovidAdjustedOptions:MissingFixedPhi");
+                options = rstarOptions(modelName, EstimatePhi=false, FixedPhi=2);
+                testCase.verifyFalse(options.EstimatePhi);
+                testCase.verifyEqual(options.FixedPhi, 2);
+                testCase.verifyEqual(options.ModelName, modelName);
+            end
+        end
+
+        function testRejectsConflictingPhiSettings(testCase)
+            for modelName = ["LW2023", "HLW2023"]
+                testCase.verifyError(@() rstarOptions(modelName, FixedPhi=2), ...
+                    "rstar:CovidAdjustedOptions:ConflictingPhiSettings");
+            end
         end
     end
 end

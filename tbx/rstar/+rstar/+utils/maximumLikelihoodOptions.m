@@ -11,6 +11,7 @@ arguments
     nvArgs.?optim.options.Fmincon
 end
 
+overrides = namedargs2cell(nvArgs);
 options = optimoptions(@fmincon, ...
     Algorithm = "interior-point", ...
     MaxIterations=5000, ...
@@ -20,8 +21,5 @@ options = optimoptions(@fmincon, ...
     ScaleProblem= true, ...
     Display="off");
 
-propertyNames = fieldnames(nvArgs);
-for index = 1:numel(propertyNames)
-    options.(propertyNames{index}) = nvArgs.(propertyNames{index});
-end
+options = optimoptions(options, overrides{:});
 end

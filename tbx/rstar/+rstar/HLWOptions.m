@@ -10,11 +10,7 @@ classdef HLWOptions < rstar.Options
                 nvArgs.?rstar.HLWOptions
             end
 
-            names = fieldnames(nvArgs);
-            for index = 1:numel(names)
-                obj.(names{index}) = nvArgs.(names{index});
-            end
-            obj.ModelName = "HLW";
+            obj = obj.applyOptions(nvArgs, "HLW");
         end
     end
 end

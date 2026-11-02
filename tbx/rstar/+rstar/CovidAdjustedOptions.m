@@ -18,11 +18,7 @@ classdef (Abstract) CovidAdjustedOptions < rstar.Options
 
     methods (Access = protected)
         function obj = applyOptions(obj, nvArgs, modelName)
-            propertyNames = fieldnames(nvArgs);
-            for index = 1:numel(propertyNames)
-                obj.(propertyNames{index}) = nvArgs.(propertyNames{index});
-            end
-            obj.ModelName = modelName;
+            obj = applyOptions@rstar.Options(obj, nvArgs, modelName);
 
             if ~obj.EstimatePhi && isnan(obj.FixedPhi)
                 error("rstar:CovidAdjustedOptions:MissingFixedPhi", ...

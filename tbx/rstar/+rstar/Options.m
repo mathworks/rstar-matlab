@@ -9,8 +9,7 @@ classdef (Abstract) Options
 
     properties
         Verbose (1,1) logical = true
-        OptimizationOptions (1,1) optim.options.Fmincon = ...
-            rstar.utils.maximumLikelihoodOptions()
+        OptimizationOptions (1,1) optim.options.Fmincon
     end
 
     methods
@@ -32,6 +31,18 @@ classdef (Abstract) Options
                     "Options for %s cannot be used with %s.", ...
                     obj.ModelName, requestedModel);
             end
+        end
+    end
+
+    methods (Access = protected)
+        function obj = applyOptions(obj, nvArgs, modelName)
+            %applyOptions Apply validated name-value settings for a model.
+
+            propertyNames = fieldnames(nvArgs);
+            for index = 1:numel(propertyNames)
+                obj.(propertyNames{index}) = nvArgs.(propertyNames{index});
+            end
+            obj.ModelName = modelName;
         end
     end
 end

@@ -17,11 +17,7 @@ classdef LWOptions < rstar.Options
                 nvArgs.?rstar.LWOptions
             end
 
-            obj.ModelName = "LW";
-            names = fieldnames(nvArgs);
-            for index = 1:numel(names)
-                obj.(names{index}) = nvArgs.(names{index});
-            end
+            obj = obj.applyOptions(nvArgs, "LW");
         end
     end
 end

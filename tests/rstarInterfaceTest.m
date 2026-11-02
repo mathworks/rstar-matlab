@@ -51,6 +51,36 @@ classdef rstarInterfaceTest < matlab.unittest.TestCase
             testCase.verifyEqual(options.OptimizationOptions.MaxIterations, 10000);
         end
 
+        function testOptionsOverridesPreserveOtherDefaults(testCase, modelName)
+            defaults = rstarOptions(modelName);
+            options = rstarOptions(modelName, Verbose=false);
+            testCase.verifyEqual(options.ModelName, modelName);
+            testCase.verifyFalse(options.Verbose);
+            testCase.verifyEqual(options.OptimizationOptions, defaults.OptimizationOptions);
+
+            if modelName ~= "HLW"
+                options = rstarOptions(modelName, ISCurveUpperBound=-0.01, ...
+                    PhillipsCurveLowerBound=0.05, Verbose=false);
+                testCase.verifyEqual(options.ISCurveUpperBound, -0.01);
+                testCase.verifyEqual(options.PhillipsCurveLowerBound, 0.05);
+                testCase.verifyFalse(options.Verbose);
+            end
+        end
+
+        function testOptionsHaveIndependentOptimizerSettings(testCase, modelName)
+            first = rstarOptions(modelName);
+            second = rstarOptions(modelName);
+            optimizer = first.OptimizationOptions;
+            optimizer.MaxIterations = 123;
+            first.OptimizationOptions = optimizer;
+
+            testCase.verifyEqual(first.OptimizationOptions.MaxIterations, 123);
+            testCase.verifyEqual(second.OptimizationOptions, ...
+                rstar.utils.maximumLikelihoodOptions());
+            fresh = rstarOptions(modelName);
+            testCase.verifyEqual(fresh.OptimizationOptions, second.OptimizationOptions);
+        end
+
         function testModelsValidateRequiredInputVariables(testCase, modelName)
             model = rstar(modelName);
             identifier = "rstar:" + modelName + "Model:MissingVariables";
