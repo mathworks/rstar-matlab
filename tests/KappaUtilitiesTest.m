@@ -31,6 +31,17 @@ classdef KappaUtilitiesTest < matlab.unittest.TestCase
             testCase.verifyEqual(schedule, zeros(8, 1), AbsTol=0);
         end
 
+        function testRejectsEachMissingScheduleVariable(testCase)
+            inputs = rstar.CovidAdjustedOptions.defaultKappaInputs();
+            for variableName = string(inputs.Properties.VariableNames)
+                incomplete = removevars(inputs, variableName);
+                testCase.verifyError(@() rstar.utils.appendKappaParameters( ...
+                    2, -Inf, Inf, 8, KappaInputs=incomplete, ...
+                    SampleStart=datetime(2020,1,1), UseKappa=true), ...
+                    "rstar:utils:appendKappaParameters:MissingKappaInputs");
+            end
+        end
+
         function testSupportsExplicitPartialYearSchedule(testCase)
             kappaInputs = table("kappa2021Q2-Q3", datetime(2021, 4, 1), ...
                 datetime(2021, 7, 1), 1, 1, Inf, ...

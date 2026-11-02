@@ -142,9 +142,7 @@ classdef (Abstract) Model < handle
         function validateRequiredVariables(obj, data, requiredVariables)
             %validateRequiredVariables Check a model's input schema at entry.
 
-            missingVariables = setdiff(requiredVariables, ...
-                string(data.Properties.VariableNames));
-            if ~isempty(missingVariables)
+            if ~all(ismember(requiredVariables, string(data.Properties.VariableNames)))
                 error("rstar:" + obj.Name + "Model:MissingVariables", ...
                     "Input data must contain: %s.", ...
                     strjoin(requiredVariables, ", "));

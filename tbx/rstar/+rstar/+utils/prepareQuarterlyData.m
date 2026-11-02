@@ -73,8 +73,7 @@ if isnat(options.SampleEnd)
 end
 
 firstDate = sampleStart - calquarters(numberOfPresampleQuarters);
-keep = data.date >= firstDate;
-keep = keep & data.date <= options.SampleEnd;
+keep = isbetween(data.date, firstDate, options.SampleEnd);
 data = data(keep,:);
 
 minimumObservations = numberOfPresampleQuarters + 9;

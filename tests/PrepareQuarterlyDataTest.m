@@ -81,6 +81,23 @@ classdef PrepareQuarterlyDataTest < matlab.unittest.TestCase
                 "rstar:utils:prepareQuarterlyData:IrregularDates");
         end
 
+        function testExplicitSelectionIncludesBothEndpoints(testCase)
+            data = quarterlyData("date", 2018, 24);
+            for modelName = ["LW2023", "HLW2023"]
+                presample = 4 + 4*(modelName == "LW2023");
+                options = rstarOptions(modelName, SampleStart=datetime(2020,1,1), ...
+                    SampleEnd=datetime(2022,1,1));
+                actual = rstar.utils.prepareQuarterlyData(data, options, presample);
+                firstDate = options.SampleStart - calquarters(presample);
+                expected = data(data.date >= firstDate & data.date <= options.SampleEnd, :);
+
+                testCase.verifyEqual(actual, expected);
+                testCase.verifyEqual(actual.date(1), firstDate);
+                testCase.verifyEqual(actual.date(end), options.SampleEnd);
+                testCase.verifyEqual(actual.date(presample+1), options.SampleStart);
+            end
+        end
+
         function testRejectsMissingDateVariable(testCase)
             data = table((1:20)', VariableNames="value");
             options = rstar.LW2023Options(SampleStart=datetime(2020, 1, 1));

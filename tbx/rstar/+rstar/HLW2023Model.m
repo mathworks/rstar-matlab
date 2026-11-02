@@ -70,20 +70,8 @@ regressors = [setup.regressors, setup.covidLags];
 initialParameters = [isParameters(1:2)', phillipsParameters(1), ...
     phillipsParameters(3), 0.85, setup.isStandardDeviation, ...
     setup.phillipsStandardDeviation, 0.5, isParameters(3)];
-lowerBounds = -inf(size(initialParameters));
-upperBounds = inf(size(initialParameters));
-lowerBounds(4) = config.PhillipsCurveLowerBound;
-
-if ~config.EstimatePhi
-    lowerBounds(9) = config.FixedPhi;
-    upperBounds(9) = config.FixedPhi;
-end
-initialParameters = clip(initialParameters, lowerBounds, upperBounds);
-
 [initialParameters, lowerBounds, upperBounds, kappaSchedule] = ...
-    rstar.utils.appendKappaParameters(initialParameters, lowerBounds, ...
-    upperBounds, numberOfPeriods, KappaInputs=config.KappaInputs, ...
-    SampleStart=config.SampleStart, UseKappa=config.UseKappa);
+    parameterBounds(initialParameters, config, 1, numberOfPeriods);
 
 covariance0 = 0.2 * eye(3);
 [parameters, logLikelihood, filteredStates, smoothedStates, covariance0, optimization] = ...
@@ -167,20 +155,7 @@ X = [setup.regressors, ones(T,1), setup.covidLags];
 xi0 = [setup.initialPotential; setup.initialGrowth];
 theta0 = [is(1:4)', -is(3), ph(1), ph(3), ...
     setup.isStandardDeviation, setup.phillipsStandardDeviation, 0.5, is(5)];
-lb = -inf(size(theta0));
-ub = inf(size(theta0));
-lb(7) = config.PhillipsCurveLowerBound;
-ub(3) = config.ISCurveUpperBound;
-
-if ~config.EstimatePhi
-    lb(11) = config.FixedPhi;
-    ub(11) = config.FixedPhi;
-end
-theta0 = clip(theta0, lb, ub);
-
-[theta0, lb, ub, schedule] = rstar.utils.appendKappaParameters(theta0, lb, ub, ...
-    T, KappaInputs=config.KappaInputs, SampleStart=config.SampleStart, ...
-    UseKappa=config.UseKappa);
+[theta0, lb, ub, schedule] = parameterBounds(theta0, config, 2, T);
 cov0 = .2 * eye(6);
 [theta, logL, filtered, smoothed, cov0, optimization] = rstar.utils.fitStateSpace(Y, theta0, ...
     lb, ub, cov0, @(candidate, covariance) stage2Map(candidate, Y, X, ...
@@ -253,6 +228,29 @@ setup = struct("logOutput", logOutput, "covidIndicator", covidIndicator, ...
     "initialPotential", 100 * trend(4:-1:2), "initialGrowth", 100 * growth(3:-1:1));
 end
 
+function [parameters, lowerBounds, upperBounds, schedule] = ...
+        parameterBounds(parameters, config, stageNumber, numberOfPeriods)
+%parameterBounds Apply the stage-specific HLW2023 constraints and kappa schedule.
+
+phillipsSlopeIndices = [4, 7, 5];
+phiIndices = [9, 11, 9];
+lowerBounds = -inf(size(parameters));
+upperBounds = inf(size(parameters));
+lowerBounds(phillipsSlopeIndices(stageNumber)) = config.PhillipsCurveLowerBound;
+if stageNumber > 1
+    upperBounds(3) = config.ISCurveUpperBound;
+end
+if ~config.EstimatePhi
+    phiIndex = phiIndices(stageNumber);
+    lowerBounds(phiIndex) = config.FixedPhi;
+    upperBounds(phiIndex) = config.FixedPhi;
+end
+parameters = clip(parameters, lowerBounds, upperBounds);
+[parameters, lowerBounds, upperBounds, schedule] = rstar.utils.appendKappaParameters( ...
+    parameters, lowerBounds, upperBounds, numberOfPeriods, ...
+    KappaInputs=config.KappaInputs, SampleStart=config.SampleStart, UseKappa=config.UseKappa);
+end
+
 function [A, B, C, D, Mean0, Cov0, StateType, DeflateY] = ...
         stage2Map(parameters, observations, regressors, lambdaG, ...
         initialState, initialCovariance, kappaSchedule)
@@ -316,18 +314,7 @@ X = [setup.regressors, setup.covidLags];
 xi0 = [setup.initialPotential; setup.initialGrowth; zeros(3,1)];
 theta0 = [is(1:3)', ph(1), ph(3), ...
     setup.isStandardDeviation, setup.phillipsStandardDeviation, 0.7, is(5), 1];
-lb = -inf(size(theta0));
-ub = inf(size(theta0));
-lb(5) = config.PhillipsCurveLowerBound;
-ub(3) = config.ISCurveUpperBound;
-if ~config.EstimatePhi
-    lb(9) = config.FixedPhi;
-    ub(9) = config.FixedPhi;
-end
-theta0 = clip(theta0, lb, ub);
-[theta0, lb, ub, schedule] = rstar.utils.appendKappaParameters(theta0, lb, ub, ...
-    setup.numberOfPeriods, KappaInputs=config.KappaInputs, SampleStart=config.SampleStart, ...
-    UseKappa=config.UseKappa);
+[theta0, lb, ub, schedule] = parameterBounds(theta0, config, 3, setup.numberOfPeriods);
 cov0 = .2 * eye(9);
 [theta, logL, filtered, smoothed, cov0, optimization] = rstar.utils.fitStateSpace(Y, theta0, ...
     lb, ub, cov0, @(candidate, covariance) stage3Map(candidate, Y, X, ...

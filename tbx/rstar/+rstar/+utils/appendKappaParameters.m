@@ -36,8 +36,7 @@ end
 requiredVariables = ["Name", "StartDate", "EndDate", "InitialValue", ...
     "LowerBound", "UpperBound"];
 variableNames = string(options.KappaInputs.Properties.VariableNames);
-missingVariables = setdiff(requiredVariables, variableNames);
-if ~isempty(missingVariables)
+if ~all(ismember(requiredVariables, variableNames))
     error("rstar:utils:appendKappaParameters:MissingKappaInputs", ...
         "KappaInputs must contain: %s.", strjoin(requiredVariables, ", "));
 end
