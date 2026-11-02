@@ -108,6 +108,12 @@ Cov0 = 0.2*eye( 3 );
     @(parameters, covariance) paramMap(parameters, y_data, x_data, xi_00, ...
     covariance), OptimizationOptions=options.OptimizationOptions);
 
+% Preserve the reference's detrended estimation/initialization convention,
+% but return current and lagged potential-output states in actual levels.
+trendAdjustment = [(1:T)', (0:T-1)', (-1:T-2)'] * estParams(5);
+FilteredStates = FilteredStates + trendAdjustment;
+SmoothedStates = SmoothedStates + trendAdjustment;
+
 potential_filtered = FilteredStates(:,1)/100;
 output_gap_filtered = y_data(:,1) - potential_filtered*100;
 potential_smoothed = SmoothedStates(:,1)/100;

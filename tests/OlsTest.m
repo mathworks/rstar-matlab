@@ -3,7 +3,7 @@
 classdef OlsTest < matlab.unittest.TestCase
     %OlsTest Unit tests for the shared ordinary least-squares helper.
 
-    methods (Test)
+    methods (Test, TestTags = {'Shared', 'Unit'})
         function testReturnsCoefficientsResidualsAndStandardDeviation(testCase)
             design = [ones(4,1), (1:4)'];
             response = [2.1; 4.0; 5.9; 8.2];

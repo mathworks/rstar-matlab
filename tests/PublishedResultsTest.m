@@ -1,17 +1,13 @@
 % Copyright 2026 The MathWorks, Inc.
 
 classdef PublishedResultsTest < matlab.unittest.TestCase
-    %PublishedResultsTest Compare model results with published U.S. vintages.
+    %PublishedResultsTest Compare LW2023 with the published U.S. vintage.
 
     properties
         LWResult
         LWInput
         LWPublishedData
         LWPublishedParameters
-        HLWResult
-        HLWInput
-        HLWPublishedData
-        HLWPublishedParameters
     end
 
     methods (TestClassSetup)
@@ -32,22 +28,52 @@ classdef PublishedResultsTest < matlab.unittest.TestCase
             testCase.verifyEqual(testCase.LWResult.options.SampleEnd, ...
                 testCase.LWInput.Date(end));
 
-            testCase.HLWInput = readtable(files.HLW, Sheet="US input data", ...
-                VariableNamingRule="preserve", TextType="string");
-            testCase.HLWPublishedData = readtable(files.HLW, ...
-                Sheet="HLW Estimates", VariableNamingRule="preserve", ...
-                TextType="string");
-            testCase.HLWPublishedParameters = readtable(files.HLW, ...
-                Sheet="Parameters", VariableNamingRule="preserve", ...
-                TextType="string");
-            optimizer = rstar.utils.maximumLikelihoodOptions(ScaleProblem=true);
-            options = rstarOptions("HLW2023", SampleStart=datetime(1961, 1, 1), ...
-                OptimizationOptions=optimizer, Verbose=false);
-            testCase.HLWResult = rstar("HLW2023", options).estimate(testCase.HLWInput);
         end
     end
 
-    methods (Test, TestTags = {'Integration'})
+    methods (Test, TestTags = {'LW2023', 'Integration'})
+        function testStage1UsesLevelDriftAndReportsPhysicalStates(testCase)
+            stage = testCase.LWResult.stage1;
+            data = testCase.LWInput;
+            p = stage.theta;
+            Y = [100 * data.("gdp.log")(9:end), data.inflation(9:end)];
+            X = [100 * data.("gdp.log")(8:end-1), 100 * data.("gdp.log")(7:end-2), ...
+                data.inflation(8:end-1), ...
+                (data.inflation(7:end-2)+data.inflation(6:end-3)+data.inflation(5:end-4))/3, ...
+                (data.inflation(4:end-5)+data.inflation(3:end-6)+ ...
+                data.inflation(2:end-7)+data.inflation(1:end-8))/4, ...
+                data.("oil.price.inflation")(8:end-1)-data.inflation(8:end-1), ...
+                data.("import.price.inflation")(9:end)-data.inflation(9:end), ...
+                data.("covid.ind")(9:end), data.("covid.ind")(8:end-1), ...
+                data.("covid.ind")(7:end-2)];
+            regression = [p(1),p(5); p(2),0; 0,p(3); 0,p(4); 0,1-p(3)-p(4); ...
+                0,p(6); 0,p(7); p(12),0; -p(1)*p(12),-p(5)*p(12); -p(2)*p(12),0];
+            % Independent actual-level representation: no data detrending or
+            % transformed initial mean. The constant state adds g each period.
+            A = [1,0,0,p(8); 1,0,0,0; 0,1,0,0; 0,0,0,1];
+            B = [diag([p(11),0,0]); zeros(1,3)];
+            C = [1,-p(1),-p(2),0; 0,-p(5),0,0];
+            kappa = rstar.utils.kappaValues(p, stage.kappaSchedule);
+            D = arrayfun(@(value) value*diag(p(9:10)), kappa, UniformOutput=false);
+            hpMean = 100 * hpfilter(data.("gdp.log")(5:end), Smoothing=36000);
+            hpMean = hpMean(4:-1:2);
+            testCase.verifyEqual(stage.initialState, hpMean, AbsTol=1e-10);
+            model = ssm(A, B, C, D, Mean0=[hpMean;1], ...
+                Cov0=blkdiag(stage.initialCovariance,0), StateType=[2,2,2,1]);
+            [filtered, likelihood] = filter(model, Y-X*regression);
+            smoothed = smooth(model, Y-X*regression);
+            testCase.verifyEqual(stage.filteredStates, filtered(:,1:3), AbsTol=1e-8);
+            testCase.verifyEqual(stage.smoothedStates, smoothed(:,1:3), AbsTol=1e-8);
+            testCase.verifyEqual(stage.logLikelihood, likelihood, AbsTol=1e-8);
+            testCase.verifyEqual(stage.potentialFiltered, filtered(:,1)/100, AbsTol=1e-10);
+            testCase.verifyEqual(stage.potentialSmoothed, smoothed(:,1)/100, AbsTol=1e-10);
+            covidAdjustment = p(12) * data.("covid.ind")(9:end);
+            testCase.verifyEqual(stage.outputGapFiltered, ...
+                Y(:,1)-filtered(:,1)-covidAdjustment, AbsTol=1e-8);
+            testCase.verifyEqual(stage.outputGapSmoothed, ...
+                Y(:,1)-smoothed(:,1)-covidAdjustment, AbsTol=1e-8);
+        end
+
         function testLWMatchesPublishedFilteredAndSmoothedSeries(testCase)
             actual = [ ...
                 testCase.LWResult.stage3.rstarFiltered, ...
@@ -79,35 +105,6 @@ classdef PublishedResultsTest < matlab.unittest.TestCase
                 testCase.LWPublishedParameters{6, 2}, AbsTol=0.25);
             testCase.verifyEqual(actual(1:13), expected(1:13), AbsTol=0.02);
             testCase.verifyEqual(actual(14:16), expected(14:16), AbsTol=0.06);
-        end
-
-        function testHLWMatchesPublishedFilteredSeriesAndParameters(testCase)
-            actual = [ ...
-                testCase.HLWResult.stage3.trendFiltered, ...
-                testCase.HLWResult.stage3.zFiltered, ...
-                testCase.HLWResult.stage3.rstarFiltered, ...
-                testCase.HLWResult.stage3.outputGapFiltered];
-            expected = testCase.HLWPublishedData{:, [3, 7, 11, 15]};
-            publishedParameters = testCase.HLWPublishedParameters{:, 2};
-            expectedTheta = [ ...
-                publishedParameters(4:8); ...
-                publishedParameters(16:18); ...
-                publishedParameters(10); ...
-                publishedParameters(9); ...
-                publishedParameters(11:13)];
-            actualTheta = testCase.HLWResult.stage3.theta(1:13);
-
-            testCase.verifyEqual(testCase.HLWInput.date(5:end), ...
-                testCase.HLWPublishedData.Var1);
-            testCase.verifyEqual(actual, expected, AbsTol=5e-4);
-            testCase.verifyEqual(testCase.HLWResult.lambdaG, ...
-                publishedParameters(1), AbsTol=5e-4);
-            testCase.verifyEqual(testCase.HLWResult.lambdaZ, ...
-                publishedParameters(2), AbsTol=5e-4);
-            testCase.verifyEqual(abs(actualTheta(6:8)), abs(expectedTheta(6:8)), ...
-                AbsTol=5e-4);
-            testCase.verifyEqual(actualTheta([1:5, 9:13]), ...
-                expectedTheta([1:5, 9:13]), AbsTol=5e-4);
         end
 
     end

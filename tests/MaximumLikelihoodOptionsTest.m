@@ -3,7 +3,7 @@
 classdef MaximumLikelihoodOptionsTest < matlab.unittest.TestCase
     %MaximumLikelihoodOptionsTest Test shared state-space optimization settings.
 
-    methods (Test)
+    methods (Test, TestTags = {'Shared', 'Unit'})
         function testMatchesReplicationEvaluationBudget(testCase)
             options = rstar.utils.maximumLikelihoodOptions();
 

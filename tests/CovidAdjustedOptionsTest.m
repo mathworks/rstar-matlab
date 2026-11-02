@@ -3,7 +3,7 @@
 classdef CovidAdjustedOptionsTest < matlab.unittest.TestCase
     %CovidAdjustedOptionsTest Unit tests for shared COVID-adjusted settings.
 
-    methods (Test)
+    methods (Test, TestTags = {'Shared', 'Unit'})
         function testModelSpecificDefaults(testCase)
             hlwOptions = rstar.HLW2023Options();
             lwOptions = rstar.LW2023Options();

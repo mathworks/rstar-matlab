@@ -3,7 +3,7 @@
 classdef timeVaryingSSMTest < matlab.unittest.TestCase
     %timeVaryingSSMTest Verify toolbox support required by HLW-2023.
 
-    methods (Test)
+    methods (Test, TestTags = {'Shared', 'Unit'})
         function testParamMapSupportsTimeVaryingObservationNoise(testCase)
             model = ssm(@timeVaryingObservationMap);
             observations = [1; 1.2; 0.9];

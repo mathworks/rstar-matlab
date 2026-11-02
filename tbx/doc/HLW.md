@@ -40,6 +40,13 @@ legend(Location="southwest")
 The stage-three result includes filtered and smoothed natural-rate, trend, and
 `z` estimates.
 
+Stage 1 returns actual-level potential-output states in `States.filtered` and
+`States.smoothed`, ordered as current potential output and its two lags, in
+`100*log` units. `potentialFiltered` and `potentialSmoothed` divide the first
+column by 100; output gaps subtract that level from observed `100*log` GDP.
+The internal filter is detrended. `xi0` retains the reference's detrended
+initial-mean convention, while `Cov0` is unchanged by trend restoration.
+
 ## Reference
 
 Holston, K., T. Laubach, and J. C. Williams (2017). "Measuring the Natural

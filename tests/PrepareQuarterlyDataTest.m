@@ -3,7 +3,7 @@
 classdef PrepareQuarterlyDataTest < matlab.unittest.TestCase
     %PrepareQuarterlyDataTest Unit tests for shared 2023 sample preparation.
 
-    methods (Test)
+    methods (Test, TestTags = {'Shared', 'Unit'})
         function testInfersSampleBounds(testCase)
             data = quarterlyData("date", 2018, 24);
             options = rstar.LW2023Options();

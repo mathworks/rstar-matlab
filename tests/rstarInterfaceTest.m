@@ -7,7 +7,7 @@ classdef rstarInterfaceTest < matlab.unittest.TestCase
         modelName = {"LW", "LW2023", "HLW", "HLW2023"}
     end
 
-    methods (Test, TestTags = {'Unit'})
+    methods (Test, TestTags = {'Shared', 'Unit'})
         function testOptionsFactoryReturnsModelSpecificClasses(testCase)
             lw = rstarOptions("LW");
             lw2023 = rstarOptions("LW2023");

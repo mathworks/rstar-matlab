@@ -56,6 +56,10 @@ if is2023
     xi0 = xi0(4:-1:2);
     [theta, logL, filtered, smoothed, cov0, optimization] = fit(Y, theta0, lb, ub, .2*eye(3), ...
         @(p,c) stage1Map(p,Y,X,xi0,c,schedule,true), optimizationOptions(options));
+    % Report all three potential-output states in levels, not detrended units.
+    trendAdjustment = [(1:T)', (0:T-1)', (-1:T-2)'] * theta(8);
+    filtered = filtered + trendAdjustment;
+    smoothed = smoothed + trendAdjustment;
 else
     [theta, logL, filtered, smoothed, xi0, cov0, optimization] = fitOriginalLW( ...
         Y, theta0, lb, ub, @(p) stage1Map(p,Y,X,[],[],schedule,false), ...
@@ -330,7 +334,9 @@ if usesCovidAdjustments
     observations(:,1) = observations(:,1) - timeIndex * parameters(8);
     regressors(:,1) = regressors(:,1) - (timeIndex - 1) * parameters(8);
     regressors(:,2) = regressors(:,2) - (timeIndex - 2) * parameters(8);
-    Mean0 = initialState;
+    % At time zero the lag states have trends -g and -2g. Removing those
+    % trends makes this representation equivalent to the R level/drift model.
+    Mean0 = initialState + [0; parameters(8); 2 * parameters(8)];
     Cov0 = initialCovariance;
     StateType = [2, 2, 2];
     DeflateY = observations - regressors * regressionCoefficients;

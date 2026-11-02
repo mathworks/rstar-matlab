@@ -3,7 +3,7 @@
 classdef LWStage2ObservationTest < matlab.unittest.TestCase
     %LWStage2ObservationTest Check production loadings against frozen R evidence.
 
-    methods (Test)
+    methods (Test, TestTags = {'LW', 'Unit'})
         function testOriginalMatchesFrozenRMatrix(testCase)
             fixture = loadFixture();
             actual = rstar.internal.lwStage2ObservationMatrix(fixture.parameters, false);
@@ -24,6 +24,9 @@ classdef LWStage2ObservationTest < matlab.unittest.TestCase
             testCase.verifyEqual(changed*state - baseline*state, [0.2; 0], AbsTol=1e-12);
         end
 
+    end
+
+    methods (Test, TestTags = {'LW2023', 'Unit'})
         function test2023MatrixRemainsUnchanged(testCase)
             fixture = loadFixture();
             actual = rstar.internal.lwStage2ObservationMatrix(fixture.parameters, true);

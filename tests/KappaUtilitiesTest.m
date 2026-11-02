@@ -3,7 +3,7 @@
 classdef KappaUtilitiesTest < matlab.unittest.TestCase
     %KappaUtilitiesTest Unit tests for shared kappa utilities.
 
-    methods (Test)
+    methods (Test, TestTags = {'Shared', 'Unit'})
         function testAppendKappaParameters(testCase)
             kappaInputs = rstar.CovidAdjustedOptions.defaultKappaInputs();
             [parameters, lowerBounds, upperBounds, schedule] = ...

@@ -10,6 +10,12 @@ plan('check') = CodeIssuesTask(SourceFiles = 'tbx/rstar',WarningThreshold = 0);
 plan('test') = TestTask('tests', SourceFiles = 'tbx/rstar', ...
     TestResults = 'public/results.html', ...
     CodeCoverageResults=["public/coverage.xml", "public/coverage.html"]);
+% Model-scoped development runs avoid unrelated estimations and coverage.
+plan('testLW') = TestTask('tests', Tag='LW');
+plan('testLW2023') = TestTask('tests', Tag='LW2023');
+plan('testHLW') = TestTask('tests', Tag='HLW');
+plan('testHLW2023') = TestTask('tests', Tag='HLW2023');
+plan('testShared') = TestTask('tests', Tag='Shared');
 plan('doc') = DocMakerTask("tbx\doc\*.md");
 plan("package").Dependencies = ["check", "test", "doc", "generatecontents"];
 end

@@ -3,7 +3,7 @@
 classdef ModelWorkflowTest < matlab.unittest.TestCase
     %ModelWorkflowTest Test the shared three-stage model workflow.
 
-    methods (Test)
+    methods (Test, TestTags = {'Shared', 'Unit'})
         function testVerboseWorkflowReportsEachStage(testCase)
             model = WorkflowTestModel;
 
