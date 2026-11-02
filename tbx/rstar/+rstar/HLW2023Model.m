@@ -37,20 +37,20 @@ classdef HLW2023Model < rstar.Model
         end
 
         function data = prepareData(obj, data)
-            [data, obj.Options] = rstar.utils.prepareQuarterlyData(data, obj.Options, ...
+            [data, obj.EstimationOptions] = rstar.utils.prepareQuarterlyData(data, obj.Options, ...
                 obj.RequiredPresampleQuarters);
         end
 
         function stage = estimateStage1(obj, data)
-            stage = estimateStage1HLW2023(data, obj.Options);
+            stage = estimateStage1HLW2023(data, obj.EstimationOptions);
         end
 
         function stage = estimateStage2(obj, data, lambdaG)
-            stage = estimateStage2HLW2023(data, obj.Options, lambdaG);
+            stage = estimateStage2HLW2023(data, obj.EstimationOptions, lambdaG);
         end
 
         function stage = estimateStage3(obj, data, lambdaG, lambdaZ)
-            stage = estimateStage3HLW2023(data, obj.Options, lambdaG, lambdaZ);
+            stage = estimateStage3HLW2023(data, obj.EstimationOptions, lambdaG, lambdaZ);
         end
     end
 end
@@ -81,13 +81,14 @@ covidIndicator = data.("covid.ind");
 numberOfPeriods = numel(logOutput) - 4;
 
 outputGap = initialLinearOutputGap(logOutput);
-[isParameters, isResiduals] = stage1InitialISParameters(outputGap, covidIndicator, config);
+[isParameters, isResiduals] = rstar.internal.initialCovidIS( ...
+    outputGap, [], covidIndicator, config, 4);
 isStandardDeviation = sqrt(sum(isResiduals.^2) / ...
     (numel(isResiduals) - numel(isParameters)));
 
 phillipsRegressors = [inflation(4:end-1), ...
     mean([inflation(3:end-2), inflation(2:end-3), inflation(1:end-4)], 2), ...
-    outputGap(4:end-1) - isParameters(5) * covidIndicator(4:end-1)];
+    outputGap(4:end-1) - isParameters(3) * covidIndicator(4:end-1)];
 [phillipsParameters, ~, phillipsStandardDeviation] = ...
     rstar.utils.ols(phillipsRegressors, inflation(5:end));
 
@@ -100,7 +101,7 @@ regressors = [100 * logOutput(4:end-1), 100 * logOutput(3:end-2), ...
 
 initialParameters = [isParameters(1:2)', phillipsParameters(1), ...
     phillipsParameters(3), 0.85, isStandardDeviation, ...
-    phillipsStandardDeviation, 0.5, isParameters(5)];
+    phillipsStandardDeviation, 0.5, isParameters(3)];
 lowerBounds = -inf(size(initialParameters));
 upperBounds = inf(size(initialParameters));
 lowerBounds(4) = config.PhillipsCurveLowerBound;
@@ -144,32 +145,8 @@ results.initialState = initialState;
 results.initialCovariance = covariance0;
 results.kappaSchedule = kappaSchedule;
 results.optimization = optimization;
+results.initialParameters = initialParameters(:);
 
-end
-
-function [parameters, residuals] = stage1InitialISParameters(outputGap, covidIndicator, config)
-response = outputGap(5:end);
-lag1 = outputGap(4:end-1);
-lag2 = outputGap(3:end-2);
-indicator = covidIndicator(5:end);
-indicatorLag1 = covidIndicator(4:end-1);
-indicatorLag2 = covidIndicator(3:end-2);
-
-residuals = @(parameter) response - parameter(3) * indicator - ...
-    parameter(1) * (lag1 - parameter(3) * indicatorLag1) - ...
-    parameter(2) * (lag2 - parameter(3) * indicatorLag2);
-estimatedParameters = lsqnonlin(residuals, zeros(3,1), [], [], ...
-    optimoptions(@lsqnonlin, Display="off"));
-parameters = zeros(5,1);
-parameters([1, 2, 5]) = estimatedParameters;
-if ~config.EstimatePhi
-    parameters(5) = config.FixedPhi;
-    regressors = [lag1, lag2];
-    parameters(1:2) = rstar.utils.ols(regressors, response);
-end
-residuals = response - parameters(5) * indicator - ...
-    parameters(1) * (lag1 - parameters(5) * indicatorLag1) - ...
-    parameters(2) * (lag2 - parameters(5) * indicatorLag2);
 end
 
 function initialState = stage1InitialPotentialState(logOutput, data, config)
@@ -299,6 +276,7 @@ results.stage2InitialState = xi0;
 results.initialCovariance = cov0;
 results.optimization = optimization;
 results.kappa = rstar.utils.kappaValues(theta, schedule);
+results.initialParameters = theta0(:);
 
 end
 
@@ -318,8 +296,8 @@ setup.realRate = data.interest - data.("inflation.expectations");
 setup.numberOfPeriods = numel(setup.logOutput) - 4;
 
 outputGap = initialLinearOutputGap(setup.logOutput);
-[setup.isParameters, isResiduals] = initialCovidIS(outputGap, setup.realRate, ...
-    setup.covidIndicator, config);
+[setup.isParameters, isResiduals] = rstar.internal.initialCovidIS(outputGap, setup.realRate, ...
+    setup.covidIndicator, config, 4);
 setup.isStandardDeviation = sqrt(sum(isResiduals.^2) / ...
     (setup.numberOfPeriods - numel(setup.isParameters)));
 
@@ -331,32 +309,6 @@ phillipsRegressors = [ ...
 [setup.phillipsParameters, ~, setup.phillipsStandardDeviation] = ...
     rstar.utils.ols(phillipsRegressors, setup.inflation(5:end));
 setup.observations = [100 * setup.logOutput(5:end), setup.inflation(5:end)];
-end
-
-function [parameters, residuals] = initialCovidIS(gap, realRate, covidIndicator, config)
-response = gap(5:end);
-lag1 = gap(4:end-1);
-lag2 = gap(3:end-2);
-averageRate = mean([realRate(4:end-1), realRate(3:end-2)], 2);
-indicator = covidIndicator(5:end);
-indicatorLag1 = covidIndicator(4:end-1);
-indicatorLag2 = covidIndicator(3:end-2);
-
-residualFunction = @(parameter) response - parameter(5) * indicator - ...
-    parameter(1) * (lag1 - parameter(5) * indicatorLag1) - ...
-    parameter(2) * (lag2 - parameter(5) * indicatorLag2) - ...
-    parameter(3) * averageRate - parameter(4);
-parameters = lsqnonlin(residualFunction, zeros(5,1), [], [], ...
-    optimoptions(@lsqnonlin, Display="off"));
-if ~config.EstimatePhi
-    parameters(5) = config.FixedPhi;
-    design = [lag1, lag2, averageRate, ones(numel(response),1)];
-    parameters(1:4) = rstar.utils.ols(design, response);
-end
-residuals = response - parameters(5) * indicator - ...
-    parameters(1) * (lag1 - parameters(5) * indicatorLag1) - ...
-    parameters(2) * (lag2 - parameters(5) * indicatorLag2) - ...
-    parameters(3) * averageRate - parameters(4);
 end
 
 function initialState = initialGrowthState(y, data, config, numberOfAdditionalStates)
@@ -494,6 +446,7 @@ results.kappaSchedule = schedule;
 results.stage3InitialState = xi0;
 results.initialCovariance = cov0;
 results.optimization = optimization;
+results.initialParameters = theta0(:);
 end
 
 function [A, B, C, D, Mean0, Cov0, StateType, DeflateY] = ...

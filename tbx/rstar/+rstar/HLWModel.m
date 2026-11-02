@@ -191,7 +191,7 @@ output_gap = (y_og - x_og * beta_og) * 100;
 trend = hpfilter(logOutput, "Smoothing", 36000);
 g_pot = trend(g_pot_start_index:end);
 g_pot_diff = diff(g_pot);
-xi_00 = [100 * g_pot(3:-1:1); g_pot_diff(3)*100];
+xi_00 = [100 * g_pot(3:-1:1); g_pot_diff(2)*100];
 
 % IS curve
 y_is = output_gap(5:(T+4));

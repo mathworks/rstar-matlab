@@ -24,6 +24,9 @@ classdef HLWModelTest < matlab.unittest.TestCase
             testCase.verifyTrue(isfield(result.stage1.optimization, "final"));
             testCase.verifyTrue(isfield(result.stage2.optimization, "final"));
             testCase.verifyTrue(isfield(result.stage3.optimization, "final"));
+            trend = hpfilter(data.("gdp.log"), Smoothing=36000);
+            expectedInitialState = [100*trend(4:-1:2); 100*(trend(4)-trend(3))];
+            testCase.verifyEqual(result.stage2.xi0, expectedInitialState, AbsTol=1e-10);
 
             stage = result.stage1;
             numberOfPeriods = height(data) - 4;

@@ -30,7 +30,7 @@ function out = estimateStage1(data, options, is2023)
 [y, piData, oil, imports, rate, dummy] = inputs(data, is2023);
 T = numel(y) - 8;
 gap = initialGap(y);
-[is, isResidual] = initialIS(gap, rate, dummy, is2023, false);
+[is, isResidual] = initialIS(gap, rate, dummy, is2023, false, options);
 phX = [piData(8:end-1), mean([piData(7:end-2), piData(6:end-3), ...
     piData(5:end-4)], 2), mean([piData(4:end-5), piData(3:end-6), ...
     piData(2:end-7), piData(1:end-8)], 2), gap(4:end-1) - is(end)*dummy(8:end-1), ...
@@ -71,14 +71,14 @@ out = struct("theta",theta(:),"logLikelihood",logL,"filteredStates",filtered, ..
     Y(:,1)-filtered(:,1)-phi(theta,phiIndex)*dummy(9:end), "outputGapSmoothed", ...
     Y(:,1)-smoothed(:,1)-phi(theta,phiIndex)*dummy(9:end), ...
     "initialState",xi0,"initialCovariance",cov0,"kappaSchedule",schedule, ...
-    "optimization",optimization);
+    "initialParameters",theta0(:),"optimization",optimization);
 end
 
 function out = estimateStage2(data, options, is2023, lambdaG)
 [y, piData, oil, imports, rate, dummy] = inputs(data, is2023);
 T = numel(y) - 8;
 gap = initialGap(y);
-[is, isResidual] = initialIS(gap, rate, dummy, is2023, true);
+[is, isResidual] = initialIS(gap, rate, dummy, is2023, true, options);
 phX = [ ...
     piData(8:end-1), ...
     mean([piData(7:end-2), piData(6:end-3), piData(5:end-4)], 2), ...
@@ -133,7 +133,7 @@ out = struct("theta", theta(:), "logLikelihood", logL, ...
     4 * smoothed(:,4), ones(T,1)], "kappa", ...
     rstar.utils.kappaValues(theta, schedule), ...
     "kappaSchedule", schedule, "initialState", xi0, "initialCovariance", cov0, ...
-    "optimization", optimization);
+    "initialParameters", theta0(:), "optimization", optimization);
 end
 
 function results = estimateStage3(data, options, usesCovidAdjustments, lambdaG, lambdaZ)
@@ -144,7 +144,7 @@ function results = estimateStage3(data, options, usesCovidAdjustments, lambdaG, 
 numberOfPeriods = numel(logOutput) - 8;
 initialOutputGap = initialGap(logOutput);
 [isParameters, isResiduals] = initialIS(initialOutputGap, realRate, ...
-    covidDummy, usesCovidAdjustments, true);
+    covidDummy, usesCovidAdjustments, true, options);
 
 phillipsRegressors = [inflation(8:end-1), ...
     mean([inflation(7:end-2), inflation(6:end-3), inflation(5:end-4)], 2), ...
@@ -192,7 +192,8 @@ results = struct("theta", parameters(:), "logLikelihood", logLikelihood, ...
     "outputGapFiltered", observations(:,1) - filteredStates(:,1) - covidPhi * covidDummy(9:end), ...
     "outputGapSmoothed", observations(:,1) - smoothedStates(:,1) - covidPhi * covidDummy(9:end), ...
     "kappaSchedule", kappaSchedule, "initialState", initialState, ...
-    "initialCovariance", initialCovariance, "optimization", optimization);
+    "initialCovariance", initialCovariance, "initialParameters", initialParameters(:), ...
+    "optimization", optimization);
 end
 
 function regressors = stage3Regressors( ...
@@ -646,48 +647,24 @@ response = logOutput(5:end);
 outputGap = 100 * (response - design * coefficients);
 end
 
-function [parameters, residual] = initialIS(gap, rate, dummy, is2023, includeRate)
+function [parameters, residual] = initialIS(gap, rate, dummy, is2023, includeRate, options)
+if is2023
+    if ~includeRate
+        rate = [];
+    end
+    [parameters, residual] = rstar.internal.initialCovidIS(gap, rate, dummy, options, 8);
+    return
+end
 response = gap(5:end);
 lag1 = gap(4:end-1);
 lag2 = gap(3:end-2);
-indicator = dummy(9:end);
-indicatorLag1 = dummy(8:end-1);
-indicatorLag2 = dummy(7:end-2);
+design = [lag1, lag2];
 if includeRate
     averageRate = mean([rate(8:end-1), rate(7:end-2)], 2);
-else
-    averageRate = [];
+    design = [design, averageRate, ones(numel(response),1)];
 end
-if is2023
-    if includeRate
-        residualFunction = @(v) response - v(5) * indicator - ...
-            v(1) * (lag1 - v(5) * indicatorLag1) - ...
-            v(2) * (lag2 - v(5) * indicatorLag2) - ...
-            v(3) * averageRate - v(4);
-        parameters = lsqnonlin(residualFunction, zeros(5,1), [], [], ...
-            optimoptions(@lsqnonlin, Display="off"));
-    else
-        residualFunction = @(v) response - v(3) * indicator - ...
-            v(1) * (lag1 - v(3) * indicatorLag1) - ...
-            v(2) * (lag2 - v(3) * indicatorLag2);
-        parameters = lsqnonlin(residualFunction, zeros(3,1), [], [], ...
-            optimoptions(@lsqnonlin, Display="off"));
-    end
-else
-    design = [lag1, lag2];
-    if includeRate
-        design = [design, averageRate, ones(numel(response),1)];
-    end
-    parameters = rstar.utils.ols(design, response);
-end
-if is2023
-    phiValue = parameters(end);
-else
-    phiValue = 0;
-end
-residual = response - phiValue * indicator - ...
-    parameters(1) * (lag1 - phiValue * indicatorLag1) - ...
-    parameters(2) * (lag2 - phiValue * indicatorLag2);
+parameters = rstar.utils.ols(design, response);
+residual = response - parameters(1) * lag1 - parameters(2) * lag2;
 if includeRate
     residual = residual - parameters(3) * averageRate - parameters(4);
 end

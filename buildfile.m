@@ -16,6 +16,7 @@ plan('testLW2023') = TestTask('tests', Tag='LW2023');
 plan('testHLW') = TestTask('tests', Tag='HLW');
 plan('testHLW2023') = TestTask('tests', Tag='HLW2023');
 plan('testShared') = TestTask('tests', Tag='Shared');
+plan('testInitialization') = TestTask('tests', Tag='Initialization');
 plan('doc') = DocMakerTask("tbx\doc\*.md");
 plan("package").Dependencies = ["check", "test", "doc", "generatecontents"];
 end

@@ -35,20 +35,20 @@ classdef LW2023Model < rstar.Model
         end
 
         function data = prepareData(obj, data)
-            [data, obj.Options] = rstar.utils.prepareQuarterlyData(data, obj.Options, ...
+            [data, obj.EstimationOptions] = rstar.utils.prepareQuarterlyData(data, obj.Options, ...
                 obj.RequiredPresampleQuarters);
         end
 
         function stage = estimateStage1(obj, data)
-            stage = rstar.estimateLWStage(data, obj.Options, true, 1);
+            stage = rstar.estimateLWStage(data, obj.EstimationOptions, true, 1);
         end
 
         function stage = estimateStage2(obj, data, lambdaG)
-            stage = rstar.estimateLWStage(data, obj.Options, true, 2, lambdaG);
+            stage = rstar.estimateLWStage(data, obj.EstimationOptions, true, 2, lambdaG);
         end
 
         function stage = estimateStage3(obj, data, lambdaG, lambdaZ)
-            stage = rstar.estimateLWStage(data, obj.Options, true, 3, lambdaG, lambdaZ);
+            stage = rstar.estimateLWStage(data, obj.EstimationOptions, true, 3, lambdaG, lambdaZ);
         end
     end
 end

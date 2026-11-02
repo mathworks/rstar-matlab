@@ -12,7 +12,8 @@ classdef (Abstract) CovidAdjustedOptions < rstar.Options
         FixedPhi (1,1) double {mustBeReal} = NaN
         UseKappa (1,1) logical = true
         KappaInputs table = rstar.CovidAdjustedOptions.defaultKappaInputs()
-        RunStandardErrors (1,1) logical = false
+        % The reference Monte Carlo uncertainty procedure is not implemented.
+        RunStandardErrors (1,1) logical {mustDisableStandardErrors} = false
     end
 
     methods (Access = protected)
@@ -47,4 +48,12 @@ classdef (Abstract) CovidAdjustedOptions < rstar.Options
                 "LowerBound", "UpperBound"]);
         end
     end
+end
+
+function mustDisableStandardErrors(value)
+if value
+    error("rstar:CovidAdjustedOptions:UnsupportedStandardErrors", ...
+        "RunStandardErrors=true is not supported. This toolbox returns point estimates " + ...
+        "without the reference Monte Carlo uncertainty intervals.");
+end
 end

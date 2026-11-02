@@ -4,6 +4,16 @@ classdef CovidAdjustedOptionsTest < matlab.unittest.TestCase
     %CovidAdjustedOptionsTest Unit tests for shared COVID-adjusted settings.
 
     methods (Test, TestTags = {'Shared', 'Unit'})
+        function testRejectsUnsupportedStandardErrors(testCase)
+            for modelName = ["LW2023", "HLW2023"]
+                testCase.verifyError(@() rstarOptions(modelName,RunStandardErrors=true), ...
+                    "rstar:CovidAdjustedOptions:UnsupportedStandardErrors");
+                options = rstarOptions(modelName);
+                testCase.verifyFalse(options.RunStandardErrors);
+                testCase.verifyError(@() setStandardErrors(options), ...
+                    "rstar:CovidAdjustedOptions:UnsupportedStandardErrors");
+            end
+        end
         function testModelSpecificDefaults(testCase)
             hlwOptions = rstar.HLW2023Options();
             lwOptions = rstar.LW2023Options();
@@ -38,4 +48,8 @@ classdef CovidAdjustedOptionsTest < matlab.unittest.TestCase
                 "rstar:CovidAdjustedOptions:MissingFixedPhi");
         end
     end
+end
+
+function setStandardErrors(options)
+options.RunStandardErrors = true;
 end

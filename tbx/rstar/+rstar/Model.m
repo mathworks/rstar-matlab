@@ -12,6 +12,11 @@ classdef (Abstract) Model < handle
         Verbose (1,1) logical = true
     end
 
+    properties (SetAccess = protected)
+        % Per-run settings; Options retains the user's automatic/fixed bounds.
+        EstimationOptions = []
+    end
+
     properties (SetAccess = private)
         Data = table
         Result = []
@@ -43,6 +48,7 @@ classdef (Abstract) Model < handle
 
             obj.validateData(data);
             obj.Options.validateFor(obj.Name);
+            obj.EstimationOptions = obj.Options;
             estimationData = obj.prepareData(data);
 
             obj.logStageStart(1);
@@ -62,7 +68,7 @@ classdef (Abstract) Model < handle
             result = struct("stage1", stage1, "stage2", stage2, ...
                 "stage3", stage3, "lambdaG", lambdaG, "lambdaZ", lambdaZ);
             result.model = obj.Name;
-            result.options = obj.Options;
+            result.options = obj.EstimationOptions;
 
             obj.Data = data;
             obj.Result = result;
