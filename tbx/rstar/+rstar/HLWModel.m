@@ -10,16 +10,10 @@ classdef HLWModel < rstar.Model
     end
 
     methods (Access = protected)
-        function validateData(~, data)
+        function validateData(obj, data)
             requiredVariables = ["gdp.log", "inflation", ...
                 "inflation.expectations", "interest"];
-            missingVariables = setdiff(requiredVariables, ...
-                string(data.Properties.VariableNames));
-            if ~isempty(missingVariables)
-                error("rstar:HLWModel:MissingVariables", ...
-                    "Input data must contain: %s.", ...
-                    strjoin(requiredVariables, ", "));
-            end
+            obj.validateRequiredVariables(data, requiredVariables);
         end
 
         function stage = estimateStage1(obj, data)

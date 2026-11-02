@@ -24,16 +24,10 @@ classdef HLW2023Model < rstar.Model
 
     methods (Access = protected)
 
-        function validateData(~, data)
+        function validateData(obj, data)
             requiredVariables = ["gdp.log", "inflation", ...
                 "inflation.expectations", "interest", "covid.ind"];
-            missingVariables = setdiff(requiredVariables, ...
-                string(data.Properties.VariableNames));
-            if ~isempty(missingVariables)
-                error("rstar:HLW2023Model:MissingVariables", ...
-                    "Input data must contain: %s.", ...
-                    strjoin(requiredVariables, ", "));
-            end
+            obj.validateRequiredVariables(data, requiredVariables);
         end
 
         function data = prepareData(obj, data)
@@ -66,13 +60,6 @@ function results = estimateStage1HLW2023(data, config)
 arguments
     data table
     config (1,1) rstar.HLW2023Options = rstar.HLW2023Options
-end
-
-requiredVariables = ["gdp.log", "inflation", "covid.ind"];
-missingVariables = setdiff(requiredVariables, string(data.Properties.VariableNames));
-if ~isempty(missingVariables)
-    error("rstar:estimateStage1HLW2023:MissingVariables", ...
-        "Input data must contain: %s.", strjoin(requiredVariables, ", "));
 end
 
 logOutput = data.("gdp.log");

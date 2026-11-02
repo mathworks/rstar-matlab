@@ -21,17 +21,11 @@ classdef LW2023Model < rstar.Model
     end
 
     methods (Access = protected)
-        function validateData(~, data)
+        function validateData(obj, data)
             requiredVariables = ["gdp.log", "inflation", ...
                 "inflation.expectations", "oil.price.inflation", ...
                 "import.price.inflation", "interest", "covid.ind"];
-            missingVariables = setdiff(requiredVariables, ...
-                string(data.Properties.VariableNames));
-            if ~isempty(missingVariables)
-                error("rstar:LW2023Model:MissingVariables", ...
-                    "Input data must contain: %s.", ...
-                    strjoin(requiredVariables, ", "));
-            end
+            obj.validateRequiredVariables(data, requiredVariables);
         end
 
         function data = prepareData(obj, data)

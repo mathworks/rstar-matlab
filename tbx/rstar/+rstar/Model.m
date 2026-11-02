@@ -65,16 +65,14 @@ classdef (Abstract) Model < handle
             end
             if isscalar(dateNames)
                 dates = data.(dateNames);
-                if ~isdatetime(dates) || any(isnat(dates)) || ~issorted(dates) || ...
-                        ~isregular(dates,"Quarters") || any(dates~=dateshift(dates,"start","quarter"))
+                if ~isQuarterlyDates(dates)
                     error("rstar:Model:InvalidDates", ...
                         "Dates must be sorted, complete, nonmissing calendar-quarter starts.");
                 end
             end
             if istimetable(data)
                 dates = data.Properties.RowTimes;
-                if ~isdatetime(dates) || any(isnat(dates)) || ~issorted(dates) || ...
-                        ~isregular(dates,"Quarters") || any(dates~=dateshift(dates,"start","quarter"))
+                if ~isQuarterlyDates(dates)
                     error("rstar:Model:InvalidDates","Timetable row times must be complete calendar-quarter starts.");
                 end
             end
@@ -141,6 +139,18 @@ classdef (Abstract) Model < handle
     end
 
     methods (Access = protected)
+        function validateRequiredVariables(obj, data, requiredVariables)
+            %validateRequiredVariables Check a model's input schema at entry.
+
+            missingVariables = setdiff(requiredVariables, ...
+                string(data.Properties.VariableNames));
+            if ~isempty(missingVariables)
+                error("rstar:" + obj.Name + "Model:MissingVariables", ...
+                    "Input data must contain: %s.", ...
+                    strjoin(requiredVariables, ", "));
+            end
+        end
+
         function data = prepareData(~, data)
             if istimetable(data)
                 data = timetable2table(data,ConvertRowTimes=true);
@@ -180,4 +190,11 @@ classdef (Abstract) Model < handle
             end
         end
     end
+end
+
+function valid = isQuarterlyDates(dates)
+%isQuarterlyDates Recognize complete, sorted calendar-quarter starts.
+
+valid = isdatetime(dates) && ~any(isnat(dates)) && issorted(dates) && ...
+    isregular(dates, "Quarters") && all(dates == dateshift(dates, "start", "quarter"));
 end
