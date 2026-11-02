@@ -45,55 +45,22 @@ end
 % HLW-only numerical implementation
 function results = stage1(logOutput, inflation, options)
 
-T = length(logOutput) - 4;
+setup = prepareStageData(logOutput, inflation, []);
+T = setup.numberOfPeriods;
+xi_00 = setup.initialPotential;
+b_is = setup.isParameters;
+b_ph = setup.phillipsParameters;
+y_data = setup.observations;
+x_data = [setup.outputLags, setup.inflationLags];
 
-% Calculate the index
-g_pot_start_index = 2;
+theta0 = [b_is', b_ph(1), b_ph(3), 0.85, ...
+    setup.isStandardDeviation, setup.phillipsStandardDeviation, 0.5];
 
-% Original output gap estimate
-x_og = [ones(T+4, 1), (1:(T+4))'];
-y_og = logOutput;
-[beta_og, ~, ~] = rstar.utils.ols(x_og, y_og);
-output_gap = (y_og - x_og * beta_og) * 100;
-
-trend = hpfilter(logOutput, "Smoothing", 36000);
-g_pot = trend(g_pot_start_index:end);
-
-xi_00 = 100 * g_pot(3:-1:1);
-
-% IS curve
-y_is = output_gap(5:(T+4));
-x_is = [output_gap(4:(T+3)), output_gap(3:(T+2))];
-[b_is, ~, s_is] = rstar.utils.ols(x_is, y_is);
-
-% Phillips curve
-y_ph = inflation(5:(T+4));
-x_ph = [inflation(4:(T+3)), ...
-    (inflation(3:(T+2)) + inflation(2:(T+1)) + inflation(1:T)) / 3, ...
-    output_gap(4:(T+3))];
-[b_ph, ~, s_ph] = rstar.utils.ols(x_ph, y_ph);
-
-y_data = [100 * logOutput(5:(T+4)), ...
-    inflation(5:(T+4))];
-
-% Constructing x.data
-x_data = [100 * logOutput(4:(T+3)), ...
-    100 * logOutput(3:(T+2)), ...
-    inflation(4:(T+3)), ...
-    (inflation(3:(T+2)) + inflation(2:(T+1)) + inflation(1:T)) / 3];
-
-theta0 = [b_is', b_ph(1), b_ph(3), 0.85, s_is, s_ph, 0.5];
-
-nparams = length(theta0);
-
-    lb = -inf(1,nparams);
-    lb(4) = 0.025;
-    lb(6:8) = 0;
-    ub = inf(1,nparams);
-
-if theta0(4) < lb(4)
-    theta0(4) = lb(4);
-end
+lb = -inf(size(theta0));
+lb(4) = 0.025;
+lb(6:8) = 0;
+ub = inf(size(theta0));
+theta0 = clip(theta0, lb, ub);
 
 %% Set the initial covariance matrix (see footnote 6)
 Cov0 = 0.2*eye( 3 );
@@ -127,11 +94,7 @@ results.optimization = optimization;
 end
 
 function [A, B, C, D, Mean0, Cov0, StateType, DeflateY] = paramMap(theta, Y, Z, xi_00, Cov_00)
-% Time-invariant state-space model parameter mapping function example. This
-% function maps the vector params to the state-space matrices (A, B, C, and
-% D), the initial state value and the initial state variance (Mean0 and
-% Cov0), and the type of state (StateType). The state model is AR(1)
-% without observation error.
+%paramMap Map original-HLW stage-1 parameters to the state-space model.
 
 % yt - A'Xt = H'xi_t + eps_t
 % xi_t = Fxi_{t-1} + eta_t
@@ -171,61 +134,24 @@ end
 
 function results = stage2(logOutput, inflation, real_interest_rate, lambda_g, options)
 
-T = length(logOutput) - 4;
+setup = prepareStageData(logOutput, inflation, real_interest_rate);
+T = setup.numberOfPeriods;
+xi_00 = [setup.initialPotential; setup.initialGrowth(1)];
+b_is = setup.isParameters;
+b_ph = setup.phillipsParameters;
+y_data = setup.observations;
+x_data = [setup.outputLags, setup.realRateLags, setup.inflationLags, ones(T,1)];
 
-% Calculate the index
-g_pot_start_index = 2;
+theta0 = [b_is', -b_is(3), b_ph(1), b_ph(3), ...
+    setup.isStandardDeviation, setup.phillipsStandardDeviation, 0.5];
 
-% Original output gap estimate
-x_og = [ones(T+4, 1), (1:(T+4))'];
-y_og = logOutput;
-[beta_og, ~, ~] = rstar.utils.ols(x_og, y_og);
-output_gap = (y_og - x_og * beta_og) * 100;
-
-trend = hpfilter(logOutput, "Smoothing", 36000);
-g_pot = trend(g_pot_start_index:end);
-g_pot_diff = diff(g_pot);
-xi_00 = [100 * g_pot(3:-1:1); g_pot_diff(2)*100];
-
-% IS curve
-y_is = output_gap(5:(T+4));
-x_is = [output_gap(4:(T+3)), output_gap(3:(T+2)),(real_interest_rate(4:(T+3)) + real_interest_rate(3:(T+2))) / 2, ones(T,1)];
-[b_is, ~, s_is] = rstar.utils.ols(x_is, y_is);
-
-% Phillips curve
-y_ph = inflation(5:(T+4));
-x_ph = [inflation(4:(T+3)), ...
-    (inflation(3:(T+2)) + inflation(2:(T+1)) + inflation(1:T)) / 3, ...
-    output_gap(4:(T+3))];
-[b_ph, ~, s_ph] = rstar.utils.ols(x_ph, y_ph);
-
-y_data = [100 * logOutput(5:(T+4)), ...
-    inflation(5:(T+4))];
-
-% Constructing x.data
-x_data = [100 * logOutput(4:(T+3)), ...
-    100 * logOutput(3:(T+2)), ...
-    real_interest_rate(4:(T+3)), ...
-    real_interest_rate(3:(T+2)), ...
-    inflation(4:(T+3)), ...
-    (inflation(3:(T+2)) + inflation(2:(T+1)) + inflation(1:T)) / 3, ...
-    ones(T,1)];
-
-theta0 = [b_is', -b_is(3), b_ph(1), b_ph(3), s_is, s_ph, 0.5];
-
-    lb = -inf(1,10);
-    lb(7) = 0.025;
-    lb(8:10) = 0;
-ub = inf(1,10);
+lb = -inf(size(theta0));
+lb(7) = 0.025;
+lb(8:10) = 0;
+ub = inf(size(theta0));
 ub(3) = -0.0025;
 
-if theta0(7) < lb(7)
-    theta0(7) = lb(7);
-end
-
-if theta0(3) > ub(3)
-    theta0(3) = ub(3);
-end
+theta0 = clip(theta0, lb, ub);
 
 %% Set the initial covariance matrix (see footnote 6)
 Cov0 = 0.2*eye( 4 );
@@ -261,11 +187,7 @@ results.kappa = ones(T,1);
 end
 
 function [A, B, C, D, Mean0, Cov0, StateType, DeflateY] = stage2ParamMap(theta, Y, Z, lambda_g, xi_00, Cov_00)
-% Time-invariant state-space model parameter mapping function example. This
-% function maps the vector params to the state-space matrices (A, B, C, and
-% D), the initial state value and the initial state variance (Mean0 and
-% Cov0), and the type of state (StateType). The state model is AR(1)
-% without observation error.
+%stage2ParamMap Map original-HLW stage-2 parameters to the state-space model.
 ay1 = theta(1);
 ay2 = theta(2);
 ar = theta(3);
@@ -297,62 +219,23 @@ end
 
 function results = stage3(logOutput, inflation, real_interest_rate, lambda_g, lambda_z, options)
 
-T = length(logOutput) - 4;
+setup = prepareStageData(logOutput, inflation, real_interest_rate);
+xi_00 = [setup.initialPotential; setup.initialGrowth; 0; 0];
+b_is = setup.isParameters;
+b_ph = setup.phillipsParameters;
+y_data = setup.observations;
+x_data = [setup.outputLags, setup.realRateLags, setup.inflationLags];
 
-% Calculate the index
-g_pot_start_index = 2;
+theta0 = [b_is(1:3)', b_ph(1), b_ph(3), ...
+    setup.isStandardDeviation, setup.phillipsStandardDeviation, 0.7];
 
-% Original output gap estimate
-x_og = [ones(T+4, 1), (1:(T+4))'];
-y_og = logOutput;
-[beta_og, ~, ~] = rstar.utils.ols(x_og, y_og);
-output_gap = (y_og - x_og * beta_og) * 100;
-
-trend = hpfilter(logOutput, "Smoothing", 36000);
-g_pot = trend(g_pot_start_index:end);
-g_pot_diff = diff(g_pot);
-
-xi_00 = [100 * g_pot(3:-1:1); g_pot_diff(2:-1:1)*100; 0; 0];
-
-% IS curve
-y_is = output_gap(5:(T+4));
-x_is = [output_gap(4:(T+3)), output_gap(3:(T+2)),(real_interest_rate(4:(T+3)) + real_interest_rate(3:(T+2))) / 2, ones(T,1)];
-[b_is, ~, s_is] = rstar.utils.ols(x_is, y_is);
-
-% Phillips curve
-y_ph = inflation(5:(T+4));
-x_ph = [inflation(4:(T+3)), ...
-        (inflation(3:(T+2)) + inflation(2:(T+1)) + inflation(1:T)) / 3, ...
-        output_gap(4:(T+3))];
-[b_ph, ~, s_ph] = rstar.utils.ols(x_ph, y_ph);
-
-y_data = [100 * logOutput(5:(T+4)), ...
-          inflation(5:(T+4))];
-
-% Constructing x.data
-x_data = [100 * logOutput(4:(T+3)), ...
-          100 * logOutput(3:(T+2)), ...
-          real_interest_rate(4:(T+3)), ...
-          real_interest_rate(3:(T+2)), ...
-          inflation(4:(T+3)), ...
-          (inflation(3:(T+2)) + inflation(2:(T+1)) + inflation(1:T)) / 3];
-
-theta0 = [b_is(1:3)', b_ph(1), b_ph(3), s_is, s_ph, 0.7];
-
-    lb = -inf(1,8);
-    lb(5) = 0.025;
-    lb(6:8) = 0;
-
-ub = inf(1,8);
+lb = -inf(size(theta0));
+lb(5) = 0.025;
+lb(6:8) = 0;
+ub = inf(size(theta0));
 ub(3) = -0.0025;
 
-if theta0(5) < lb(5)
-    theta0(5) = lb(5);
-end
-
-if theta0(3) > ub(3)
-    theta0(3) = ub(3);
-end
+theta0 = clip(theta0, lb, ub);
 
 %% Set the initial covariance matrix (see footnote 6)
 Cov0 = 0.2*eye( 7 );
@@ -395,12 +278,40 @@ results.optimization = optimization;
 
 end
 
+function setup = prepareStageData(logOutput, inflation, realRate)
+%prepareStageData Share original-HLW initialization and lag construction.
+
+numberOfPeriods = numel(logOutput) - 4;
+design = [ones(numel(logOutput),1), (1:numel(logOutput))'];
+[~, outputResiduals, ~] = rstar.utils.ols(design, logOutput);
+outputGap = outputResiduals * 100;
+trend = hpfilter(logOutput, Smoothing=36000);
+growth = diff(trend);
+outputLags = [100 * logOutput(4:end-1), 100 * logOutput(3:end-2)];
+inflationLags = [inflation(4:end-1), ...
+    (inflation(3:end-2) + inflation(2:end-3) + inflation(1:end-4)) / 3];
+
+isRegressors = [outputGap(4:end-1), outputGap(3:end-2)];
+realRateLags = [];
+if ~isempty(realRate)
+    realRateLags = [realRate(4:end-1), realRate(3:end-2)];
+    isRegressors = [isRegressors, ...
+        (realRateLags(:,1) + realRateLags(:,2)) / 2, ones(numberOfPeriods,1)];
+end
+[isParameters, ~, isStandardDeviation] = rstar.utils.ols(isRegressors, outputGap(5:end));
+[phillipsParameters, ~, phillipsStandardDeviation] = ...
+    rstar.utils.ols([inflationLags, outputGap(4:end-1)], inflation(5:end));
+
+setup = struct("numberOfPeriods", numberOfPeriods, ...
+    "observations", [100 * logOutput(5:end), inflation(5:end)], ...
+    "outputLags", outputLags, "realRateLags", realRateLags, "inflationLags", inflationLags, ...
+    "initialPotential", 100 * trend(4:-1:2), "initialGrowth", growth(3:-1:2) * 100, ...
+    "isParameters", isParameters, "isStandardDeviation", isStandardDeviation, ...
+    "phillipsParameters", phillipsParameters, "phillipsStandardDeviation", phillipsStandardDeviation);
+end
+
 function [A, B, C, D, Mean0, Cov0, StateType, DeflateY] = stage3ParamMap(theta, lambda_g, lambda_z, Y, Z, xi_00, Cov_00)
-% Time-invariant state-space model parameter mapping function example. This
-% function maps the vector params to the state-space matrices (A, B, C, and
-% D), the initial state value and the initial state variance (Mean0 and
-% Cov0), and the type of state (StateType). The state model is AR(1)
-% without observation error.
+%stage3ParamMap Map original-HLW stage-3 parameters to the state-space model.
     ay1 = theta(1);
     ay2 = theta(2);
     ar = theta(3);
@@ -418,14 +329,6 @@ function [A, B, C, D, Mean0, Cov0, StateType, DeflateY] = stage3ParamMap(theta, 
         0, 0, 0, 1, 0, 0, 0;
         0, 0, 0, 0, 0, 1, 0;
         0, 0, 0, 0, 0, 1, 0]; % F
-
-    % B = zeros(7); % Q
-    % B(1,1) = sqrt(1+lambda_g^2)*sy_star^2;
-    % B(1,4) = (lambda_g*sy_star)^2;
-    % B(4,1) = (lambda_g*sy_star)^2;
-    % B(4,4) = (lambda_g*sy_star)^2;
-    % B(6,6) = (lambda_z*sy_tilda/ar)^2;
-    % B = qr(B);
 
     B = rstar.internal.hlwStage3InnovationFactor(lambda_g,lambda_z,sy_star,sy_tilda,ar);
  

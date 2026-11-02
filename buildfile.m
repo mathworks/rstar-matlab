@@ -47,6 +47,7 @@ options.PackageName = "rstar";
 options.ToolboxVersion = v;
 options.Summary = "Natural-rate estimators for LW and HLW models.";
 options.OutputFile = outputFile;
+options.MinimumMatlabRelease = "R2024a";
 options.ProductDependencies = ["Econometrics Toolbox","Optimization Toolbox"];
 options.ToolboxGettingStartedGuide = fullfile(context.Plan.RootFolder, 'tbx', 'doc', 'mfiles', 'GettingStarted.m');
 matlab.addons.toolbox.packageToolbox(options);

@@ -16,6 +16,6 @@ noise = cell(numel(kappaSchedule), 1);
 base = diag([outputGapStandardDeviation, inflationStandardDeviation]);
 for value = unique(kappa)'
     selected = kappa == value;
-    noise(selected) = repmat({value*base},sum(selected),1);
+    noise(selected) = {value*base};
 end
 end

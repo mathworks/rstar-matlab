@@ -52,66 +52,45 @@ end
 % HLW-2023-only numerical implementation
 function results = estimateStage1HLW2023(data, config)
 %estimateStage1HLW2023 Estimate stage 1 of the COVID-adjusted HLW-2023 model.
-%
-%   results = rstar.estimateStage1HLW2023(data, config) estimates the potential-output
-%   model using a time-varying linear Gaussian state-space
-%   model. data must contain gdp.log, inflation, and covid.ind.
 
 arguments
     data table
     config (1,1) rstar.HLW2023Options = rstar.HLW2023Options
 end
 
-logOutput = data.("gdp.log");
-inflation = data.inflation;
-covidIndicator = data.("covid.ind");
-numberOfPeriods = numel(logOutput) - 4;
-
-outputGap = initialLinearOutputGap(logOutput);
-[isParameters, isResiduals] = rstar.internal.initialCovidIS( ...
-    outputGap, [], covidIndicator, config, 4);
-isStandardDeviation = sqrt(sum(isResiduals.^2) / ...
-    (numel(isResiduals) - numel(isParameters)));
-
-phillipsRegressors = [inflation(4:end-1), ...
-    mean([inflation(3:end-2), inflation(2:end-3), inflation(1:end-4)], 2), ...
-    outputGap(4:end-1) - isParameters(3) * covidIndicator(4:end-1)];
-[phillipsParameters, ~, phillipsStandardDeviation] = ...
-    rstar.utils.ols(phillipsRegressors, inflation(5:end));
-
-initialState = stage1InitialPotentialState(logOutput, data, config);
-observations = [100 * logOutput(5:end), inflation(5:end)];
-regressors = [100 * logOutput(4:end-1), 100 * logOutput(3:end-2), ...
-    inflation(4:end-1), ...
-    mean([inflation(3:end-2), inflation(2:end-3), inflation(1:end-4)], 2), ...
-    covidIndicator(5:end), covidIndicator(4:end-1), covidIndicator(3:end-2)];
+setup = prepareStageData(data, config, false);
+numberOfPeriods = setup.numberOfPeriods;
+covidIndicator = setup.covidIndicator;
+isParameters = setup.isParameters;
+phillipsParameters = setup.phillipsParameters;
+initialState = setup.initialPotential;
+observations = setup.observations;
+regressors = [setup.regressors, setup.covidLags];
 
 initialParameters = [isParameters(1:2)', phillipsParameters(1), ...
-    phillipsParameters(3), 0.85, isStandardDeviation, ...
-    phillipsStandardDeviation, 0.5, isParameters(3)];
+    phillipsParameters(3), 0.85, setup.isStandardDeviation, ...
+    setup.phillipsStandardDeviation, 0.5, isParameters(3)];
 lowerBounds = -inf(size(initialParameters));
 upperBounds = inf(size(initialParameters));
 lowerBounds(4) = config.PhillipsCurveLowerBound;
-initialParameters(4) = max(initialParameters(4), lowerBounds(4));
 
 if ~config.EstimatePhi
     lowerBounds(9) = config.FixedPhi;
     upperBounds(9) = config.FixedPhi;
-    initialParameters(9) = config.FixedPhi;
 end
+initialParameters = clip(initialParameters, lowerBounds, upperBounds);
 
 [initialParameters, lowerBounds, upperBounds, kappaSchedule] = ...
     rstar.utils.appendKappaParameters(initialParameters, lowerBounds, ...
     upperBounds, numberOfPeriods, KappaInputs=config.KappaInputs, ...
     SampleStart=config.SampleStart, UseKappa=config.UseKappa);
 
-options = config.OptimizationOptions;
 covariance0 = 0.2 * eye(3);
 [parameters, logLikelihood, filteredStates, smoothedStates, covariance0, optimization] = ...
     rstar.utils.fitStateSpace(observations, initialParameters, lowerBounds, ...
     upperBounds, covariance0, @(candidate, covariance) stage1ParameterMap( ...
     candidate, observations, regressors, initialState, covariance, ...
-    kappaSchedule), OptimizationOptions=options);
+    kappaSchedule), OptimizationOptions=config.OptimizationOptions);
 
 trendAdjustment = [(1:numberOfPeriods)', (0:numberOfPeriods-1)', ...
     (-1:numberOfPeriods-2)'] * parameters(5);
@@ -134,22 +113,6 @@ results.kappaSchedule = kappaSchedule;
 results.optimization = optimization;
 results.initialParameters = initialParameters(:);
 
-end
-
-function initialState = stage1InitialPotentialState(logOutput, data, config)
-trend = hpfilter(logOutput, Smoothing=36000);
-if ismember("date", string(data.Properties.VariableNames))
-    startDate = config.SampleStart - calquarters(3);
-    startIndex = find(data.date == startDate, 1);
-else
-    startIndex = 2;
-end
-if isempty(startIndex)
-    error("rstar:estimateStage1HLW2023:MissingPresample", ...
-        "data must include the quarter three periods before SampleStart.");
-end
-potentialGrowth = trend(startIndex:end);
-initialState = 100 * potentialGrowth(3:-1:1);
 end
 
 function [A, B, C, D, Mean0, Cov0, StateType, DeflateY] = stage1ParameterMap( ...
@@ -194,53 +157,36 @@ arguments
     lambdaG (1,1) double {mustBeFinite, mustBeNonnegative}
 end
 
-setup = stage23Setup(data, config);
-y = setup.logOutput;
-piData = setup.inflation;
+setup = prepareStageData(data, config, true);
 d = setup.covidIndicator;
-realRate = setup.realRate;
 T = setup.numberOfPeriods;
 is = setup.isParameters;
-sIs = setup.isStandardDeviation;
 ph = setup.phillipsParameters;
-sPh = setup.phillipsStandardDeviation;
 Y = setup.observations;
-X = [ ...
-    100 * y(4:end-1), ...
-    100 * y(3:end-2), ...
-    realRate(4:end-1), ...
-    realRate(3:end-2), ...
-    piData(4:end-1), ...
-    mean([piData(3:end-2), piData(2:end-3), piData(1:end-4)], 2), ...
-    ones(T,1), ...
-    d(5:end), ...
-    d(4:end-1), ...
-    d(3:end-2)];
-xi0 = initialGrowthState(y, data, config, 0);
-theta0 = [is(1:4)', -is(3), ph(1), ph(3), sIs, sPh, 0.5, is(5)];
+X = [setup.regressors, ones(T,1), setup.covidLags];
+xi0 = [setup.initialPotential; setup.initialGrowth];
+theta0 = [is(1:4)', -is(3), ph(1), ph(3), ...
+    setup.isStandardDeviation, setup.phillipsStandardDeviation, 0.5, is(5)];
 lb = -inf(size(theta0));
 ub = inf(size(theta0));
 lb(7) = config.PhillipsCurveLowerBound;
 ub(3) = config.ISCurveUpperBound;
-theta0(7) = max(theta0(7), lb(7));
-theta0(3) = min(theta0(3), ub(3));
 
 if ~config.EstimatePhi
     lb(11) = config.FixedPhi;
     ub(11) = config.FixedPhi;
-    theta0(11) = config.FixedPhi;
 end
+theta0 = clip(theta0, lb, ub);
 
 [theta0, lb, ub, schedule] = rstar.utils.appendKappaParameters(theta0, lb, ub, ...
     T, KappaInputs=config.KappaInputs, SampleStart=config.SampleStart, ...
     UseKappa=config.UseKappa);
-opts = config.OptimizationOptions;
 cov0 = .2 * eye(6);
 [theta, logL, filtered, smoothed, cov0, optimization] = rstar.utils.fitStateSpace(Y, theta0, ...
     lb, ub, cov0, @(candidate, covariance) stage2Map(candidate, Y, X, ...
-    lambdaG, xi0, covariance, schedule), OptimizationOptions=opts);
+    lambdaG, xi0, covariance, schedule), OptimizationOptions=config.OptimizationOptions);
 potential = [smoothed(1,[3, 2])'; smoothed(:,1)];
-outputGap = 100 * y(3:end) - potential - theta(11) * d(3:end);
+outputGap = 100 * setup.logOutput(3:end) - potential - theta(11) * d(3:end);
 
 results.theta = theta(:);
 results.logLikelihood = logL;
@@ -267,51 +213,44 @@ results.initialParameters = theta0(:);
 
 end
 
-function gap = initialLinearOutputGap(y)
-x = [ones(numel(y),1), (1:numel(y))'];
-[coefficients, ~, ~] = rstar.utils.ols(x, y);
-gap = 100 * (y - x * coefficients);
+function setup = prepareStageData(data, config, includeRealRate)
+%prepareStageData Share COVID-adjusted HLW starting fits and regressors.
+
+logOutput = data.("gdp.log");
+inflation = data.inflation;
+covidIndicator = data.("covid.ind");
+numberOfPeriods = numel(logOutput) - 4;
+design = [ones(numel(logOutput),1), (1:numel(logOutput))'];
+[~, outputResiduals, ~] = rstar.utils.ols(design, logOutput);
+outputGap = 100 * outputResiduals;
+realRate = [];
+realRateLags = [];
+if includeRealRate
+    realRate = data.interest - data.("inflation.expectations");
+    realRateLags = [realRate(4:end-1), realRate(3:end-2)];
 end
+[isParameters, isResiduals] = rstar.internal.initialCovidIS( ...
+    outputGap, realRate, covidIndicator, config, 4);
+isStandardDeviation = sqrt(sum(isResiduals.^2) / ...
+    (numberOfPeriods - numel(isParameters)));
+inflationLags = [inflation(4:end-1), ...
+    mean([inflation(3:end-2), inflation(2:end-3), inflation(1:end-4)], 2)];
+phillipsRegressors = [inflationLags, ...
+    outputGap(4:end-1) - isParameters(end) * covidIndicator(4:end-1)];
+[phillipsParameters, ~, phillipsStandardDeviation] = ...
+    rstar.utils.ols(phillipsRegressors, inflation(5:end));
 
-function setup = stage23Setup(data, config)
-%stage23Setup Prepare common initialization inputs for stages 2 and 3.
-
-setup.logOutput = data.("gdp.log");
-setup.inflation = data.inflation;
-setup.covidIndicator = data.("covid.ind");
-setup.realRate = data.interest - data.("inflation.expectations");
-setup.numberOfPeriods = numel(setup.logOutput) - 4;
-
-outputGap = initialLinearOutputGap(setup.logOutput);
-[setup.isParameters, isResiduals] = rstar.internal.initialCovidIS(outputGap, setup.realRate, ...
-    setup.covidIndicator, config, 4);
-setup.isStandardDeviation = sqrt(sum(isResiduals.^2) / ...
-    (setup.numberOfPeriods - numel(setup.isParameters)));
-
-phillipsRegressors = [ ...
-    setup.inflation(4:end-1), ...
-    mean([setup.inflation(3:end-2), setup.inflation(2:end-3), ...
-    setup.inflation(1:end-4)], 2), ...
-    outputGap(4:end-1) - setup.isParameters(5) * setup.covidIndicator(4:end-1)];
-[setup.phillipsParameters, ~, setup.phillipsStandardDeviation] = ...
-    rstar.utils.ols(phillipsRegressors, setup.inflation(5:end));
-setup.observations = [100 * setup.logOutput(5:end), setup.inflation(5:end)];
-end
-
-function initialState = initialGrowthState(y, data, config, numberOfAdditionalStates)
-trend = hpfilter(y, Smoothing=36000);
-start = find(data.date == config.SampleStart - calquarters(3), 1);
-if isempty(start)
-    error("rstar:HLW2023Model:MissingPresample", ...
-        "Required presample is missing.");
-end
+% prepareQuarterlyData guarantees four presample rows: SampleStart is row 5.
+trend = hpfilter(logOutput, Smoothing=36000);
 growth = diff(trend);
-initialState = [ ...
-    100 * trend(start+2:-1:start); ...
-    100 * growth(start+1:-1:start-1)];
-if numberOfAdditionalStates > 0
-    initialState = [initialState; zeros(numberOfAdditionalStates,1)];
-end
+setup = struct("logOutput", logOutput, "covidIndicator", covidIndicator, ...
+    "numberOfPeriods", numberOfPeriods, "isParameters", isParameters, ...
+    "isStandardDeviation", isStandardDeviation, "phillipsParameters", phillipsParameters, ...
+    "phillipsStandardDeviation", phillipsStandardDeviation, ...
+    "observations", [100 * logOutput(5:end), inflation(5:end)], ...
+    "regressors", [100 * logOutput(4:end-1), 100 * logOutput(3:end-2), realRateLags, inflationLags], ...
+    "covidLags", [covidIndicator(5:end), covidIndicator(4:end-1), covidIndicator(3:end-2)], ...
+    "initialPotential", 100 * trend(4:-1:2), "initialGrowth", 100 * growth(3:-1:1));
 end
 
 function [A, B, C, D, Mean0, Cov0, StateType, DeflateY] = ...
@@ -368,48 +307,31 @@ arguments
     lambdaG (1,1) double {mustBeFinite, mustBeNonnegative}
     lambdaZ (1,1) double {mustBeFinite, mustBeNonnegative}
 end
-setup = stage23Setup(data, config);
-y = setup.logOutput;
-piData = setup.inflation;
+setup = prepareStageData(data, config, true);
 d = setup.covidIndicator;
-realRate = setup.realRate;
-T = setup.numberOfPeriods;
 is = setup.isParameters;
-sIs = setup.isStandardDeviation;
 ph = setup.phillipsParameters;
-sPh = setup.phillipsStandardDeviation;
 Y = setup.observations;
-X = [ ...
-    100 * y(4:end-1), ...
-    100 * y(3:end-2), ...
-    realRate(4:end-1), ...
-    realRate(3:end-2), ...
-    piData(4:end-1), ...
-    mean([piData(3:end-2), piData(2:end-3), piData(1:end-4)], 2), ...
-    d(5:end), ...
-    d(4:end-1), ...
-    d(3:end-2)];
-xi0 = initialGrowthState(y, data, config, 3);
-theta0 = [is(1:3)', ph(1), ph(3), sIs, sPh, 0.7, is(5), 1];
+X = [setup.regressors, setup.covidLags];
+xi0 = [setup.initialPotential; setup.initialGrowth; zeros(3,1)];
+theta0 = [is(1:3)', ph(1), ph(3), ...
+    setup.isStandardDeviation, setup.phillipsStandardDeviation, 0.7, is(5), 1];
 lb = -inf(size(theta0));
 ub = inf(size(theta0));
 lb(5) = config.PhillipsCurveLowerBound;
 ub(3) = config.ISCurveUpperBound;
-theta0(5) = max(theta0(5), lb(5));
-theta0(3) = min(theta0(3), ub(3));
 if ~config.EstimatePhi
     lb(9) = config.FixedPhi;
     ub(9) = config.FixedPhi;
-    theta0(9) = config.FixedPhi;
 end
+theta0 = clip(theta0, lb, ub);
 [theta0, lb, ub, schedule] = rstar.utils.appendKappaParameters(theta0, lb, ub, ...
-    T, KappaInputs=config.KappaInputs, SampleStart=config.SampleStart, ...
+    setup.numberOfPeriods, KappaInputs=config.KappaInputs, SampleStart=config.SampleStart, ...
     UseKappa=config.UseKappa);
-opts = config.OptimizationOptions;
 cov0 = .2 * eye(9);
 [theta, logL, filtered, smoothed, cov0, optimization] = rstar.utils.fitStateSpace(Y, theta0, ...
     lb, ub, cov0, @(candidate, covariance) stage3Map(candidate, Y, X, ...
-    lambdaG, lambdaZ, xi0, covariance, schedule), OptimizationOptions=opts);
+    lambdaG, lambdaZ, xi0, covariance, schedule), OptimizationOptions=config.OptimizationOptions);
 trendFiltered = 4 * filtered(:,4);
 trendSmoothed = 4 * smoothed(:,4);
 zFiltered = filtered(:,7);

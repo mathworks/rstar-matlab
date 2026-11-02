@@ -33,14 +33,17 @@ end
 statistics = zeros(numberOfPeriods - 7, 1);
 rootWeights = sqrt(options.Weights);
 weightedResponse = rootWeights .* response;
+numberOfCoefficients = size(predictors,2) + 1;
+degreesOfFreedom = sum(options.Weights) - numberOfCoefficients;
+if degreesOfFreedom <= 0 || numberOfPeriods <= numberOfCoefficients
+    error("rstar:utils:expwaldstat:InsufficientDegreesOfFreedom", ...
+        "The reference variance denominator sum(Weights)-p must be positive and n must exceed p.");
+end
+zeroResidualThreshold = eps(max(1,norm(weightedResponse)))*numberOfPeriods;
+timeIndex = (1:numberOfPeriods)';
 for breakIndex = 4:(numberOfPeriods - 4)
-    breakRegressor = [zeros(breakIndex, 1); ones(numberOfPeriods - breakIndex, 1)];
+    breakRegressor = double(timeIndex > breakIndex);
     design = [predictors, breakRegressor];
-    degreesOfFreedom = sum(options.Weights) - size(design,2);
-    if degreesOfFreedom <= 0 || numberOfPeriods <= size(design,2)
-        error("rstar:utils:expwaldstat:InsufficientDegreesOfFreedom", ...
-            "The reference variance denominator sum(Weights)-p must be positive and n must exceed p.");
-    end
     weightedDesign = rootWeights .* design;
     [orthogonal, triangular] = qr(weightedDesign,0);
     if rank(triangular) < size(design,2)
@@ -51,7 +54,7 @@ for breakIndex = 4:(numberOfPeriods - 4)
     residuals = response - design * coefficients;
     residualVariance = sum(options.Weights .* residuals.^2) / ...
         degreesOfFreedom;
-    if norm(rootWeights .* residuals) <= eps(max(1,norm(weightedResponse)))*numberOfPeriods
+    if norm(rootWeights .* residuals) <= zeroResidualThreshold
         error("rstar:utils:expwaldstat:ZeroResidualVariance", ...
             "A break regression has zero residual variance; its Wald statistic is undefined.");
     end

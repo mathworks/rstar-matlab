@@ -25,5 +25,29 @@ classdef OlsTest < matlab.unittest.TestCase
             testCase.verifyError(@() rstar.utils.ols(design, response), ...
                 "rstar:utils:ols:IncompatibleSize");
         end
+
+        function testRequestedOutputsHaveIdenticalValues(testCase)
+            design = [ones(4,1), (1:4)'];
+            response = [2.1; 4.0; 5.9; 8.2];
+            coefficientsOnly = rstar.utils.ols(design, response);
+            [coefficientsWithResiduals, residualsOnly] = rstar.utils.ols(design, response);
+            [coefficients, residuals, scale] = rstar.utils.ols(design, response);
+
+            testCase.verifyEqual(coefficientsOnly, coefficients);
+            testCase.verifyEqual(coefficientsWithResiduals, coefficients);
+            testCase.verifyEqual(residualsOnly, residuals);
+            testCase.verifyGreaterThan(scale, 0);
+        end
+
+        function testPerfectFitPermittedWithoutStartingScale(testCase)
+            design = [ones(4,1), (1:4)'];
+            response = design * [2; 1];
+            coefficients = rstar.utils.ols(design, response);
+            [coefficientsWithResiduals, residuals] = rstar.utils.ols(design, response);
+
+            testCase.verifyEqual(coefficients, [2; 1], AbsTol=1e-12);
+            testCase.verifyEqual(coefficientsWithResiduals, coefficients);
+            testCase.verifyEqual(residuals, zeros(4,1), AbsTol=1e-12);
+        end
     end
 end

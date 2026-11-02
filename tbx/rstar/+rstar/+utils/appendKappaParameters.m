@@ -72,23 +72,17 @@ for index = 1:height(options.KappaInputs)
     end
 end
 
+dates = options.SampleStart + calquarters((0:numberOfPeriods-1)');
 for index = 1:height(options.KappaInputs)
     kappa = options.KappaInputs(index,:);
-    startIndex = quarterIndex(kappa.StartDate, options.SampleStart);
-    endIndex = quarterIndex(kappa.EndDate, options.SampleStart);
-    activeIndex = max(startIndex, 1):min(endIndex, numberOfPeriods);
-    if isempty(activeIndex)
+    active = isbetween(dates, kappa.StartDate, kappa.EndDate);
+    if ~any(active)
         continue % Do not append unidentifiable, entirely inactive parameters.
     end
     parameterIndex = numel(parameters) + 1;
     parameters(parameterIndex) = kappa.InitialValue;
     lowerBounds(parameterIndex) = kappa.LowerBound;
     upperBounds(parameterIndex) = kappa.UpperBound;
-    schedule(activeIndex) = parameterIndex;
+    schedule(active) = parameterIndex;
 end
-end
-
-function index = quarterIndex(date, sampleStart)
-index = (year(date) - year(sampleStart)) * 4 + ...
-    quarter(date) - quarter(sampleStart) + 1;
 end

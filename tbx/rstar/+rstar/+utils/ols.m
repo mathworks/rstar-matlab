@@ -29,11 +29,15 @@ if rank(design) < size(design,2)
 end
 
 coefficients = design \ response;
-residuals = response - design * coefficients;
-standardDeviation = sqrt(sum(residuals.^2) / ...
-    (size(design,1) - size(design,2)));
-if nargout > 2 && norm(residuals) <= eps(max(1,norm(response)))*size(design,1)
-    error("rstar:utils:ols:ZeroResidualVariance", ...
-        "Residual variance is numerically zero; a positive starting scale cannot be estimated.");
+if nargout > 1
+    residuals = response - design * coefficients;
+end
+if nargout > 2
+    standardDeviation = sqrt(sum(residuals.^2) / ...
+        (size(design,1) - size(design,2)));
+    if norm(residuals) <= eps(max(1,norm(response)))*size(design,1)
+        error("rstar:utils:ols:ZeroResidualVariance", ...
+            "Residual variance is numerically zero; a positive starting scale cannot be estimated.");
+    end
 end
 end
