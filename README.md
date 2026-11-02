@@ -15,26 +15,15 @@ published inputs and estimates are provided by the
 
 Rstar turns the multi-stage LW and HLW estimation procedure into a tested, reusable MATLAB workflow: supply a quarterly table, choose a published specification, and obtain filtered estimates and diagnostics. It is useful when you need to reproduce a vintage, update the estimates with new data, or apply the models consistently without maintaining a bespoke collection of estimation scripts.
 
-<figure>
-  <img 
-    src="media/HLW2023current.png" 
-    alt="Current HLW2023 estimates" 
-    style="width: 50%; display: block; margin: auto;">
-
-  <figcaption style="width: 50%; margin: auto;"> Current U.S. natural-rate estimate from the COVID-adjusted Holston–Laubach–Williams (HLW2023) model, using the current New York Fed input vintage.
-  </figcaption>
-</figure>
-
-new
-
 <div align="center">
-  <img src="media/HLW2023current.png" alt="Current HLW2023 estimates" width="50%">
+  <img src="media/HLW2023current.png" alt="Illustrative U.S. HLW2023 natural-rate estimates" width="50%">
   <br>
-  <img src="media/HLW2023current-caption.svg" alt="Current U.S. natural-rate estimate from the COVID-adjusted Holston–Laubach–Williams (HLW2023) model, using the current New York Fed input vintage." width="50%">
+  <img src="media/HLW2023current-caption.svg" alt="Static illustration of U.S. HLW2023 estimates, not a live data feed. Project benchmarks use inputs ending 2026Q2." width="50%">
 </div>
 
 ## Requirements
 
+- MATLAB R2026b (the tested and packaged release; earlier runtimes are not validated).
 - Econometrics Toolbox&trade;
 - Optimization Toolbox&trade;
 - Statistics and Machine Learning Toolbox&trade;
@@ -50,7 +39,7 @@ setSecret("FREDKEY", "your-fred-api-key")
 ## Install
 
 
-1. **Download** the [latest release](https://github.com/mathworks/RstarMatlab/releases/latest/download/Rstar.mltbx), or pick an older version from the [releases page](https://github.com/mathworks/RstarMatlab/releases).
+1. **Download** the [latest release](https://github.com/ebenetce/RstarMatlab/releases/latest/download/Rstar.mltbx), or pick an older version from the [releases page](https://github.com/ebenetce/RstarMatlab/releases).
 
 2. **Install** the toolbox by double-clicking `Rstar.mltbx`, or from the MATLAB command window (with the file in your current folder):
 
@@ -60,11 +49,8 @@ setSecret("FREDKEY", "your-fred-api-key")
     mpminstall("Rstar.mltbx", Prompt = false)
     ```
 
-   - **Earlier releases:**
-
-    ```matlab
-    matlab.addons.install("Rstar.mltbx")
-    ```
+   Earlier releases are not supported by this package; source compatibility
+   would need separate validation.
 
 ## Quick start
 
@@ -73,7 +59,10 @@ url = "https://www.newyorkfed.org/medialibrary/media/research/" + ...
     "economists/williams/data/Holston_Laubach_Williams_current_estimates.xlsx";
 data = readtable(url, Sheet="US input data", ...
     VariableNamingRule="preserve", TextType="string");
-results = rstar("HLW2023").estimate(data);
+results = rstar("HLW2023",rstarOptions("HLW2023",Verbose=false)).estimate(data);
+plot(results.series.Date,results.series.rstarFiltered,LineWidth=2)
+ylabel("Annualized percentage points")
+grid on
 ```
 
 See [GettingStarted.m](tbx/doc/mfiles/GettingStarted.m) for complete U.S.,
@@ -103,6 +92,30 @@ buildtool package
 
 `buildtool package` runs code checks, tests, documentation generation, and
 creates `release/Rstar.mltbx`.
+
+Before a local package build, set its version with `setenv("RSTAR","v1.2.3")`.
+Source builds also require the DocMaker dependency declared in `matlab.toml`.
+Configure DocMaker's converter credentials separately; no token belongs in this repository.
+For development, use [model-scoped test tasks](tests/README.md) to avoid unrelated fits.
+
+## Results and interpretation
+
+`results.series` and each `results.stageN.series` provide aligned dates and
+consistent units. Legacy stage fields are retained; see the [results reference](tbx/doc/Results.md).
+Automatic sample bounds remain automatic on model reuse; the effective bounds
+are recorded in `results.options`.
+
+The natural rate is a latent, model-dependent low-frequency estimate, not an
+observable policy target. Filtered estimates use observations through each
+quarter **within the supplied data vintage**; they are not historical real-time
+estimates when the inputs have since been revised. Smoothed estimates also use
+later observations. Identification, constraints and pandemic treatment matter.
+
+The toolbox currently returns point estimates without the NY Fed Monte Carlo
+uncertainty procedure; that feature is deferred. Initial states/covariances
+are model-initialized, not freely supplied by the public API. The optional
+FRED script reconstructs inputs from current observations and may differ from
+the published workbook in data vintage and precision.
 
 ## References
 

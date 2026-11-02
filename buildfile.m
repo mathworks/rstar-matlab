@@ -17,14 +17,17 @@ plan('testHLW') = TestTask('tests', Tag='HLW');
 plan('testHLW2023') = TestTask('tests', Tag='HLW2023');
 plan('testShared') = TestTask('tests', Tag='Shared');
 plan('testInitialization') = TestTask('tests', Tag='Initialization');
-plan('doc') = DocMakerTask("tbx\doc\*.md");
+
+plan('doc') = DocMakerTask(fullfile("tbx","doc","*.md"));
+plan('doc').Description = "Generate and validate documentation";
+
 plan("package").Dependencies = ["check", "test", "doc", "generatecontents"];
 end
 
 function packageTask(context)
 %package Build a toolbox package containing tbx exactly as currently laid out.
 
-v = ver('rstar').Version;
+v = releaseVersion();
 
 packageFolder = fullfile(context.Plan.RootFolder, "tbx");
 releaseFolder = fullfile(context.Plan.RootFolder, "release");
@@ -44,7 +47,7 @@ options.PackageName = "rstar";
 options.ToolboxVersion = v;
 options.Summary = "Natural-rate estimators for LW and HLW models.";
 options.OutputFile = outputFile;
-options.ProductDependencies = "Econometrics Toolbox";
+options.ProductDependencies = ["Econometrics Toolbox","Optimization Toolbox"];
 options.ToolboxGettingStartedGuide = fullfile(context.Plan.RootFolder, 'tbx', 'doc', 'mfiles', 'GettingStarted.m');
 matlab.addons.toolbox.packageToolbox(options);
 end
@@ -62,11 +65,7 @@ function generatecontentsTask(~)
 projectRoot = currentProject().RootFolder;
 templateFile = fullfile(projectRoot, "Contents.inc");
 contentsFile = fullfile(projectRoot, "tbx", "rstar", "Contents.m");
-tag = getenv('RSTAR');
-if isempty(tag)
-    error('rstar:build', 'pelase set the version with setenv("RSTAR", "va.b.c"). This will be taken from GitHub actions')
-end
-version = extractAfter(tag, 'v');
+version = releaseVersion();
 
 dateText = string(datetime("today", Format="dd-MMM-yyyy", Locale="en_US"));
 
@@ -74,14 +73,22 @@ contents = string(fileread(templateFile));
 contents = replace(contents, "@VERSION@", version);
 contents = replace(contents, "@DATE@", dateText);
 if contains(contents, ["@VERSION@", "@DATE@"])
-    error("rdata:ContentsTemplate", ...
+    error("rstar:ContentsTemplate", ...
         "Contents.inc contains an unreplaced release placeholder.")
 end
 
 fileId = fopen(contentsFile, "w");
 if fileId < 0
-    error("rdata:ContentsWrite", "Unable to write %s.", contentsFile)
+    error("rstar:ContentsWrite", "Unable to write %s.", contentsFile)
 end
 cleanup = onCleanup(@() fclose(fileId));
 fprintf(fileId, "%s", contents);
+end
+
+function version = releaseVersion()
+tag = string(getenv("RSTAR"));
+if isempty(regexp(tag,"^v[0-9]+\.[0-9]+\.[0-9]+$","once"))
+    error("rstar:build:InvalidVersion","Set RSTAR to a release tag such as v1.2.3 before packaging.");
+end
+version = extractAfter(tag,"v");
 end

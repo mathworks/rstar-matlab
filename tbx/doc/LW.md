@@ -16,19 +16,22 @@ Pass a table containing these variables:
 The input must include at least eight presample quarters and nine estimation
 quarters.
 
-## Reproduce the current input vintage
+## Original-model example through 2019Q2
 
-The current New York Fed LW workbook supplies all required variables. The
-original model ignores the additional date and COVID-indicator columns.
+The current New York Fed LW workbook supplies all required variables. This
+original-model example uses a pre-pandemic endpoint, as in the benchmarked
+original-R sample, not the published COVID-adjusted current estimates. A current
+data vintage can still revise observations before that endpoint.
 
 ```matlab
 dataUrl = "https://www.newyorkfed.org/medialibrary/media/research/economists/williams/data/Laubach_Williams_current_estimates.xlsx";
 data = readtable(dataUrl, Sheet="input data", VariableNamingRule="preserve");
+data = data(data.Date<=datetime(2019,4,1),:);
 
 results = rstar("LW", rstarOptions("LW")).estimate(data);
 dates = data.Date(9:end);
 
-figure(Color="white")
+figure(Color="white",WindowStyle="normal")
 hold on
 plot(dates, results.stage3.rstarFiltered, LineWidth=2, DisplayName="Natural rate")
 plot(dates, results.stage3.trendFiltered, LineWidth=2, DisplayName="Trend growth")

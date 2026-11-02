@@ -1,6 +1,8 @@
 %[text] # Recreate U.S. HLW2023 Inputs from FRED
 %[text] Retrieve the four FRED series used for the U.S. core inputs and combine them with the published HLW COVID indicator.
+%[text] This current-observation reconstruction can differ from the published workbook through revisions, averaging and precision. Pin source observations and compare rounding before claiming exact historical agreement.
 %[text] Copyright 2026 The MathWorks, Inc.
+%%
 %[text] ## Retrieve and transform data
 %[text] Store a FRED API key in the MATLAB vault with `setSecret("FREDKEY", key)` before running this section.
 %[text] **1. Get FRED connection**
@@ -18,9 +20,7 @@ discountRate.Value = annualizedEffectiveRate(discountRate.Value);
 fedFundsRate.Value = annualizedEffectiveRate(fedFundsRate.Value);
 discountRate = retime(discountRate, "quarterly", "mean");
 fedFundsRate = retime(fedFundsRate, "quarterly", "mean");
-
 discountRate.Properties.VariableNames = "discount";
-
 data = synchronize(gdp, pce, fedFundsRate, "intersection");
 data.Properties.VariableNames = ["gdp", "pce", "fedFunds"];
 %[text] **Inflation**
@@ -37,7 +37,6 @@ interest(usesDiscountRate) = discountRate.discount(discountIndex);
 %[text] **Final data**
 coreInputs = timetable(log(data.gdp), inflation, inflationExpectations, interest, RowTimes=data.Time, VariableNames=["gdp.log", "inflation", "inflation.expectations", "interest"]);
 coreInputs = rmmissing(coreInputs);
-
 head(coreInputs) %[output:6ae493cd]
 %%
 %[text] ## Assemble the estimator input table

@@ -4,7 +4,7 @@ classdef LWOptions < rstar.Options
     %   Copyright 2026 The MathWorks, Inc.
 
     properties
-        ISCurveUpperBound (1,1) double {mustBeFinite, mustBeReal} = -0.0025
+        ISCurveUpperBound (1,1) double {mustBeFinite, mustBeReal, mustBeNegative} = -0.0025
         % Applies to stages 2/3; stage 1 follows the unconstrained original driver.
         PhillipsCurveLowerBound (1,1) double {mustBeFinite, mustBeReal} = 0.025
     end

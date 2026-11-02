@@ -23,7 +23,6 @@ HLW workbook. The larger optimization budget below avoids the stage-two
 non-convergence warning that can occur for the latest vintage.
 
 ```matlab
-if isempty(gcp('nocreate')), parpool threads, end
 hlwUrl = "https://www.newyorkfed.org/medialibrary/media/research/economists/williams/data/Holston_Laubach_Williams_current_estimates.xlsx";
 hlwData = readtable(hlwUrl, Sheet="US input data", VariableNamingRule="preserve");
 
@@ -33,7 +32,7 @@ mdl = rstar("HLW2023", hlwOptions);
 hlwResults = mdl.estimate(hlwData);
 
 hlwDates = hlwData.date(5:end);
-figure(Color="white")
+figure(Color="white",WindowStyle="normal")
 hold on
 plot(hlwDates, hlwResults.stage3.rstarFiltered, LineWidth=2, DisplayName="Natural rate")
 plot(hlwDates, hlwResults.stage3.trendFiltered, LineWidth=2, DisplayName="Trend growth")
@@ -52,7 +51,7 @@ We can then add different countries to the mix
 caData = readtable(hlwUrl, Sheet="CA input data", VariableNamingRule="preserve");
 eaData = readtable(hlwUrl, Sheet="EA input data", VariableNamingRule="preserve");
 
-hlwOptions.Verbose = false;
+mdl.Verbose = false;
 caResults = mdl.estimate(caData);
 
 kappaInputs = rstar.CovidAdjustedOptions.defaultKappaInputs();
@@ -66,12 +65,12 @@ US = timetable(hlwResults.stage3.rstarFiltered, ...
  hlwResults.stage3.trendFiltered, hlwResults.stage3.outputGapFiltered, RowTimes = hlwDates, VariableNames = ["Natural Rate of Interest", "Trend Growth", "Output Gap"]);
 
 CA = timetable(caResults.stage3.rstarFiltered, ...
- caResults.stage3.trendFiltered, caResults.stage3.outputGapFiltered, RowTimes = hlwDates, VariableNames = ["Natural Rate of Interest", "Trend Growth", "Output Gap"]);
+ caResults.stage3.trendFiltered, caResults.stage3.outputGapFiltered, RowTimes = caData.date(5:end), VariableNames = ["Natural Rate of Interest", "Trend Growth", "Output Gap"]);
 
 EA = timetable(eaResults.stage3.rstarFiltered, ...
  eaResults.stage3.trendFiltered, eaResults.stage3.outputGapFiltered, RowTimes = eaData.date(5:end), VariableNames = ["Natural Rate of Interest", "Trend Growth", "Output Gap"]);
 
-figure('Color','w')
+figure(Color="white",WindowStyle="normal")
 ax = stackedplot(US, CA, EA, LegendLabels = ["United States", "Canada", "Euro Area"])
 grid on
 ax.AxesProperties(1).YLimits = [0,8];
@@ -100,6 +99,27 @@ optimizer = rstar.utils.maximumLikelihoodOptions( ...
     MaxIterations=20000, MaxFunctionEvaluations=50000); 
 options = rstarOptions("HLW2023", OptimizationOptions=optimizer);  
 ``` 
+
+## Results, uncertainty and local builds
+
+The [results reference](Results.md) defines the aligned public tables and
+legacy field units. The natural rate is latent and sensitive to identification,
+constraints and data revisions. A filtered estimate is not necessarily a
+historical real-time estimate: it uses the supplied vintage and fitted parameters.
+Smoothed estimates also use later data. Monte Carlo uncertainty intervals and
+user-supplied per-stage initial moments are not implemented in the public API.
+
+Parallel Computing Toolbox is optional. Enable `UseParallel=true` explicitly
+only after benchmarking your workload; the examples do not start a pool.
+The tested/package runtime is R2026b; rich plain-text live scripts require at
+least R2025a, which is not a claim that all estimator code runs in R2025a.
+Econometrics and Optimization Toolboxes are direct runtime dependencies.
+
+For local packaging, open the project and set `RSTAR` to a valid `vX.Y.Z` tag,
+then run `buildtool package`. DocMaker is installed through `matlab.toml`.
+Test workbook caches live under `fullfile(tempdir,"rstar-test-data")`; move
+the desired cached workbook aside to refresh it, or use a separate cache folder
+with the test-data setup helper. Pin workbook hashes when reproducing a vintage.
 
 ## References
 

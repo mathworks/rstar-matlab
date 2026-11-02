@@ -10,6 +10,12 @@ classdef MaximumLikelihoodOptionsTest < matlab.unittest.TestCase
             testCase.verifyEqual(options.MaxIterations, 5000);
             testCase.verifyEqual(options.MaxFunctionEvaluations, 5000);
             testCase.verifyEqual(options.OptimalityTolerance, 1e-8, AbsTol=eps);
+            testCase.verifyEqual(options.UseParallel,"off");
+            modelOptions = rstarOptions("LW2023");
+            testCase.verifyEqual(modelOptions.OptimizationOptions.UseParallel,"off");
+            parallelOptions = rstar.utils.maximumLikelihoodOptions(UseParallel=true);
+            nativeOptions = optimoptions("fmincon",UseParallel=true);
+            testCase.verifyEqual(parallelOptions.UseParallel,nativeOptions.UseParallel);
         end
 
         function testAcceptsModelSpecificTolerance(testCase)

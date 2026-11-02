@@ -31,20 +31,39 @@ if numberOfPeriods < 8
 end
 
 statistics = zeros(numberOfPeriods - 7, 1);
+rootWeights = sqrt(options.Weights);
+weightedResponse = rootWeights .* response;
 for breakIndex = 4:(numberOfPeriods - 4)
     breakRegressor = [zeros(breakIndex, 1); ones(numberOfPeriods - breakIndex, 1)];
     design = [predictors, breakRegressor];
-    normalMatrix = design' * (options.Weights .* design);
-    coefficients = normalMatrix \ (design' * (options.Weights .* response));
-    inverseNormalMatrix = normalMatrix \ eye(size(normalMatrix));
+    degreesOfFreedom = sum(options.Weights) - size(design,2);
+    if degreesOfFreedom <= 0 || numberOfPeriods <= size(design,2)
+        error("rstar:utils:expwaldstat:InsufficientDegreesOfFreedom", ...
+            "The reference variance denominator sum(Weights)-p must be positive and n must exceed p.");
+    end
+    weightedDesign = rootWeights .* design;
+    [orthogonal, triangular] = qr(weightedDesign,0);
+    if rank(triangular) < size(design,2)
+        error("rstar:utils:expwaldstat:RankDeficient", ...
+            "The predictors and break indicator must have full column rank at every tested break.");
+    end
+    coefficients = triangular \ (orthogonal' * weightedResponse);
     residuals = response - design * coefficients;
     residualVariance = sum(options.Weights .* residuals.^2) / ...
-        (sum(options.Weights) - size(design, 2));
+        degreesOfFreedom;
+    if norm(rootWeights .* residuals) <= eps(max(1,norm(weightedResponse)))*numberOfPeriods
+        error("rstar:utils:expwaldstat:ZeroResidualVariance", ...
+            "A break regression has zero residual variance; its Wald statistic is undefined.");
+    end
+    % Only the last diagonal element of (X'WX)^-1 is needed.
+    varianceDirection = triangular' \ [zeros(size(design,2)-1,1);1];
     statistics(breakIndex - 3) = coefficients(end) / ...
-        sqrt(residualVariance * inverseNormalMatrix(end,end));
+        sqrt(residualVariance * sum(varianceDirection.^2));
 end
 
-exponentialWald = log(mean(exp(statistics.^2 / 2)));
+logTerms = statistics.^2 / 2;
+maximumLogTerm = max(logTerms);
+exponentialWald = maximumLogTerm + log(mean(exp(logTerms-maximumLogTerm)));
 criticalValues = [0.426, 0.476, 0.516, 0.661, 0.826, 1.111, ...
     1.419, 1.762, 2.355, 2.91, 3.413, 3.868, 4.925, 5.684, ...
     6.670, 7.690, 8.477, 9.191, 10.693, 12.024, 13.089, ...

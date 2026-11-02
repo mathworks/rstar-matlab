@@ -1,8 +1,10 @@
 %[text] # Getting Started with Rstar in MATLAB
 %[text] Estimate the natural rate of interest with the current Laubach-Williams and Holston-Laubach-Williams data published by the Federal Reserve Bank of New York.
-%[text] The companion [FRED input-recreation script](http://recreatehlw2023usinputfromfred.m) rebuilds the U.S. core HLW2023 inputs.
+%[text] The companion [FRED input-recreation script](RecreateHLW2023USInputFromFRED.m) rebuilds the U.S. core HLW2023 inputs.
+%[text] Point estimates are model- and vintage-dependent, not uncertainty intervals or necessarily historical real-time estimates. Use each result's aligned `series` table.
 %[text] Copyright 2026 The MathWorks, Inc.
 %[text:tableOfContents]{"heading":"Table of Contents"}
+%%
 %[text] ## Current U.S. Laubach-Williams estimates
 %[text] Download the current U.S. inputs, estimate the COVID-adjusted LW2023 model, and plot the filtered natural rate and trend growth.
 %[text] #### Gather the data
@@ -40,9 +42,8 @@ hlwResults = hlwModel.estimate(hlwData);
 %%
 %[text] #### Plot the results
 hlwDates = hlwData.date(5:end);
-figure %[output:9ca7bd2c]
+hold off
 plot(hlwDates, hlwResults.stage3.rstarFiltered, LineWidth=2, DisplayName="Natural rate") %[output:9ca7bd2c]
-
 hold on %[output:9ca7bd2c]
 plot(hlwDates, hlwResults.stage3.trendFiltered, LineWidth=2, DisplayName="Trend growth") %[output:9ca7bd2c]
 set(gcf, Color="white")
@@ -66,20 +67,17 @@ caResults = hlwModel.estimate(caData);
 %[text] #### Euro area
 %[text] The Euro Area has some added complexity as we have an additional kappa constraint for 2023.
 eaData = readtable(hlwUrl, Sheet="EA input data", VariableNamingRule="preserve");
-
 kappaInputs = rstar.CovidAdjustedOptions.defaultKappaInputs();
 kappaInputs(end+1,:) = {"kappa2023", datetime(2023,1,1), datetime(2023,10,1), 1, 1, Inf};
 disp(kappaInputs) %[output:62dddbbd]
-
 eaOptions = rstarOptions("HLW2023", KappaInputs=kappaInputs, OptimizationOptions=optimizer, Verbose=false);
 eaResults = rstar("HLW2023", eaOptions).estimate(eaData);
 %%
 %[text] #### Plotting the results
 US = timetable(hlwResults.stage3.rstarFiltered, hlwResults.stage3.trendFiltered, hlwResults.stage3.outputGapFiltered, RowTimes=hlwDates, VariableNames=["Natural Rate of Interest", "Trend Growth", "Output Gap"]);
-CA = timetable(caResults.stage3.rstarFiltered, caResults.stage3.trendFiltered, caResults.stage3.outputGapFiltered, RowTimes=hlwDates, VariableNames=["Natural Rate of Interest", "Trend Growth", "Output Gap"]);
+CA = timetable(caResults.stage3.rstarFiltered, caResults.stage3.trendFiltered, caResults.stage3.outputGapFiltered, RowTimes=caData.date(5:end), VariableNames=["Natural Rate of Interest", "Trend Growth", "Output Gap"]);
 EA = timetable(eaResults.stage3.rstarFiltered, eaResults.stage3.trendFiltered, eaResults.stage3.outputGapFiltered, RowTimes=eaData.date(5:end), VariableNames=["Natural Rate of Interest", "Trend Growth", "Output Gap"]);
-
-figure(Visible = 'on', Color = 'w') %[output:428c461e]
+hold off
 ax = stackedplot(US, CA, EA, LegendLabels=["United States", "Canada", "Euro Area"], LineWidth = 2); %[output:428c461e]
 grid on
 ax.AxesProperties(1).YLimits = [0, 8]; %[output:428c461e]

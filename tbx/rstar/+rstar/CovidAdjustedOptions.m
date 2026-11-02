@@ -6,7 +6,7 @@ classdef (Abstract) CovidAdjustedOptions < rstar.Options
     properties
         SampleStart (1,1) datetime = NaT %datetime(1961, 1, 1)
         SampleEnd (1,1) datetime = NaT
-        ISCurveUpperBound (1,1) double {mustBeFinite, mustBeReal} = -0.0025
+        ISCurveUpperBound (1,1) double {mustBeFinite, mustBeReal, mustBeNegative} = -0.0025
         PhillipsCurveLowerBound (1,1) double {mustBeFinite, mustBeReal} = 0.025
         EstimatePhi (1,1) logical = true
         FixedPhi (1,1) double {mustBeReal} = NaN

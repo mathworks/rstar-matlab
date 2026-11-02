@@ -26,14 +26,14 @@ jobs:
         uses: matlab-actions/setup-matlab@v3
         with:
           release: R2026b
-          products: Econometrics_Toolbox
+          products: Econometrics_Toolbox Optimization_Toolbox
 
       - name: Build toolbox
         uses: matlab-actions/run-build@v3
+        env:
+          RSTAR: ${{ github.ref_name }}
         with:
           tasks: package
-          env:
-            RSTAR: ${{ github.ref_name }}
 
       - name: Upload toolbox
         uses: actions/upload-artifact@v7

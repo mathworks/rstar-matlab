@@ -16,6 +16,10 @@ arguments
     lambdaZ (1,1) double {mustBeFinite, mustBeNonnegative} = 0
 end
 
+if is2023 && options.EstimatePhi && all(data.("covid.ind")(7:end)==0)
+    options.EstimatePhi = false;
+    options.FixedPhi = 0;
+end
 switch stageNumber
     case 1
         stage = estimateStage1(data, options, is2023);
@@ -29,7 +33,7 @@ end
 function out = estimateStage1(data, options, is2023)
 [y, piData, oil, imports, rate, dummy] = inputs(data, is2023);
 T = numel(y) - 8;
-gap = initialGap(y);
+gap = initialGap(y,data);
 [is, isResidual] = initialIS(gap, rate, dummy, is2023, false, options);
 phX = [piData(8:end-1), mean([piData(7:end-2), piData(6:end-3), ...
     piData(5:end-4)], 2), mean([piData(4:end-5), piData(3:end-6), ...
@@ -77,7 +81,7 @@ end
 function out = estimateStage2(data, options, is2023, lambdaG)
 [y, piData, oil, imports, rate, dummy] = inputs(data, is2023);
 T = numel(y) - 8;
-gap = initialGap(y);
+gap = initialGap(y,data);
 [is, isResidual] = initialIS(gap, rate, dummy, is2023, true, options);
 phX = [ ...
     piData(8:end-1), ...
@@ -142,7 +146,7 @@ function results = estimateStage3(data, options, usesCovidAdjustments, lambdaG, 
 [logOutput, inflation, oilInflation, importInflation, realRate, covidDummy] = ...
     inputs(data, usesCovidAdjustments);
 numberOfPeriods = numel(logOutput) - 8;
-initialOutputGap = initialGap(logOutput);
+initialOutputGap = initialGap(logOutput,data);
 [isParameters, isResiduals] = initialIS(initialOutputGap, realRate, ...
     covidDummy, usesCovidAdjustments, true, options);
 
@@ -162,7 +166,7 @@ regressors = stage3Regressors(logOutput, inflation, realRate, oilInflation, ...
     phillipsParameters, isStandardDeviation, phillipsStandardDeviation, usesCovidAdjustments);
 [initialParameters, lowerBounds, upperBounds, kappaSchedule] = ...
     bounds(initialParameters, options, usesCovidAdjustments, 3, numberOfPeriods, phiIndex);
-initialState = stage3InitialState(logOutput, usesCovidAdjustments);
+initialState = stage3InitialState(logOutput, usesCovidAdjustments,data);
 
 if usesCovidAdjustments
     [parameters, logLikelihood, filteredStates, smoothedStates, initialCovariance, optimization] = ...
@@ -228,7 +232,7 @@ if usesCovidAdjustments
 end
 end
 
-function initialState = stage3InitialState(logOutput, usesCovidAdjustments)
+function initialState = stage3InitialState(logOutput, usesCovidAdjustments,data)
 %stage3InitialState Initialize potential output, growth, and z states.
 
 if usesCovidAdjustments
@@ -236,10 +240,7 @@ if usesCovidAdjustments
     growth = diff(trend);
     initialState = [100 * trend(4:-1:2); 100 * growth(3:-1:1); zeros(3,1)];
 else
-    periods = (1:numel(logOutput)-4)';
-    design = [ones(numel(periods),1), periods, max(periods-56,0), max(periods-142,0)];
-    coefficients = design \ logOutput(5:end);
-    trend = design * coefficients;
+    [trend,coefficients] = rstar.internal.lwInitialTrend(logOutput,data);
     initialState = [100 * trend(5:-1:3); 100 * coefficients(2); ...
         100 * coefficients(2); 0; 0];
 end
@@ -513,9 +514,8 @@ covariance = [];
 optimization = struct;
 if configuration.Stage == 3
     model = ssm(@(candidate) parameterMap(candidate, .2*eye(physicalStates), false));
-    [preliminaryModel, preliminaryParameters, ~, ~, preliminaryOutput] = estimate( ...
-        model, observations, initialParameters, Options=configuration.OptimizationOptions, ...
-        lb=lowerBounds, ub=upperBounds, Display="off");
+    [preliminaryModel,preliminaryParameters,~,preliminaryOutput] = rstar.internal.fitParameters( ...
+        model,observations,initialParameters,lowerBounds,upperBounds,configuration.OptimizationOptions);
     [~, ~, firstForecast] = filter(preliminaryModel, observations(1,:));
     covariance = firstForecast.ForecastedStatesCov;
     optimization.preliminary = preliminaryOutput;
@@ -524,8 +524,8 @@ if configuration.Stage == 3
 else
     model = ssm(parameterMap);
 end
-[~, parameters, ~, logLikelihood, finalOutput] = estimate(model, observations, initialParameters, ...
-    Options=configuration.OptimizationOptions, lb=lowerBounds, ub=upperBounds, Display="off");
+[~,parameters,logLikelihood,finalOutput] = rstar.internal.fitParameters( ...
+    model,observations,initialParameters,lowerBounds,upperBounds,configuration.OptimizationOptions);
 filtered = filter(model, observations, Params=parameters);
 smoothed = smooth(model, observations, Params=parameters);
 [A,B,C,D,~,~,~,deflated] = model.ParamMap(parameters);
@@ -635,16 +635,11 @@ if usesCovidAdjustments
 end
 end
 
-function outputGap = initialGap(logOutput)
+function outputGap = initialGap(logOutput,data)
 %initialGap Estimate the LW deterministic trend with two historical breaks.
 
-numberOfObservations = numel(logOutput) - 4;
-timeIndex = (1:numberOfObservations)';
-design = [ones(numberOfObservations,1), timeIndex, ...
-    max(timeIndex - 56, 0), max(timeIndex - 142, 0)];
-response = logOutput(5:end);
-[coefficients, ~, ~] = rstar.utils.ols(design, response);
-outputGap = 100 * (response - design * coefficients);
+[trend,~] = rstar.internal.lwInitialTrend(logOutput,data);
+outputGap = 100 * (logOutput(5:end) - trend);
 end
 
 function [parameters, residual] = initialIS(gap, rate, dummy, is2023, includeRate, options)

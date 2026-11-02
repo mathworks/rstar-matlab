@@ -13,8 +13,9 @@ end
 
 kappa = rstar.utils.kappaValues(parameters, kappaSchedule);
 noise = cell(numel(kappaSchedule), 1);
-for period = 1:numel(kappaSchedule)
-    noise{period} = kappa(period) * ...
-        diag([outputGapStandardDeviation, inflationStandardDeviation]);
+base = diag([outputGapStandardDeviation, inflationStandardDeviation]);
+for value = unique(kappa)'
+    selected = kappa == value;
+    noise(selected) = repmat({value*base},sum(selected),1);
 end
 end

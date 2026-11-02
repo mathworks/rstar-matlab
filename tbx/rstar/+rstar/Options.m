@@ -14,6 +14,11 @@ classdef (Abstract) Options
     end
 
     methods
+        function obj = Options()
+            % Construct fresh optimizer settings rather than reuse a class-load default.
+            obj.OptimizationOptions = rstar.utils.maximumLikelihoodOptions();
+        end
+
         function validateFor(obj, requestedModel)
             %validateFor Confirm that settings belong to a requested model.
 

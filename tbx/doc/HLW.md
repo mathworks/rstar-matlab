@@ -23,7 +23,7 @@ data = readtable(dataUrl, Sheet="US input data", VariableNamingRule="preserve");
 results = rstar("HLW", rstarOptions("HLW", Verbose=false)).estimate(data);
 dates = data.date(5:end);
 
-figure(Color="white")
+figure(Color="white",WindowStyle="normal")
 hold on
 plot(dates, results.stage3.rstarFiltered, LineWidth=2, DisplayName="Natural rate")
 plot(dates, results.stage3.trendFiltered, LineWidth=2, DisplayName="Trend growth")

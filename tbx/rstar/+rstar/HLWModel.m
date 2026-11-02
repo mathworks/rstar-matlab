@@ -433,11 +433,7 @@ function [A, B, C, D, Mean0, Cov0, StateType, DeflateY] = stage3ParamMap(theta, 
     % B(6,6) = (lambda_z*sy_tilda/ar)^2;
     % B = qr(B);
 
-    B = zeros(7); % Q
-    B(1,1) = sqrt(1+lambda_g^2)*sy_star;
-    B(4,1) = (lambda_g*sy_star)^2/(sqrt(1+lambda_g^2)*sy_star);
-    B(4,4) = (lambda_g*sy_star)*sqrt((1+lambda_g^2)*sy_star^2 - (lambda_g*sy_star)^2)/(sqrt(1+lambda_g^2)*sy_star);
-    B(6,6) = (lambda_z*sy_tilda/ar);
+    B = rstar.internal.hlwStage3InnovationFactor(lambda_g,lambda_z,sy_star,sy_tilda,ar);
  
     C = [1, -ay1, -ay2, -ar*2, -ar*2, -ar/2, -ar/2; 0, -by, 0, 0, 0, 0, 0]; % H'
     D = [sy_tilda, 0; 0, spi]; % R

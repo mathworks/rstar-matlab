@@ -58,6 +58,12 @@ if ~isregular(date, "Quarters")
 end
 
 sampleStart = options.SampleStart;
+if any(date ~= dateshift(date,"start","quarter")) || ...
+        (~isnat(sampleStart) && sampleStart ~= dateshift(sampleStart,"start","quarter")) || ...
+        (~isnat(options.SampleEnd) && options.SampleEnd ~= dateshift(options.SampleEnd,"start","quarter"))
+    error("rstar:utils:prepareQuarterlyData:InvalidQuarterStart", ...
+        "Input dates and explicit bounds must identify calendar-quarter starts.");
+end
 if isnat(sampleStart)
     sampleStart = data.date(1) + calquarters(numberOfPresampleQuarters);
     options.SampleStart = sampleStart;
@@ -76,5 +82,11 @@ sampleStartIndex = numberOfPresampleQuarters + 1;
 if height(data) < minimumObservations || data.date(sampleStartIndex) ~= sampleStart
     error("rstar:utils:prepareQuarterlyData:MissingPresample", ...
         "Data must include the required quarterly presample before SampleStart.");
+end
+if ismember("covid.ind",string(data.Properties.VariableNames)) && options.EstimatePhi && ...
+        all(data.("covid.ind")(max(1,numberOfPresampleQuarters-1):end)==0)
+    % Resolve the inactive coefficient only for this run, not the requested options.
+    options.EstimatePhi = false;
+    options.FixedPhi = 0;
 end
 end
