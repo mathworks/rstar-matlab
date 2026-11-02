@@ -73,13 +73,11 @@ url = "https://www.newyorkfed.org/medialibrary/media/research/" + ...
     "economists/williams/data/Holston_Laubach_Williams_current_estimates.xlsx";
 data = readtable(url, Sheet="US input data", ...
     VariableNamingRule="preserve", TextType="string");
-results = rstar("HLW2023", options).estimate(data);
+results = rstar("HLW2023").estimate(data);
 ```
 
 See [GettingStarted.m](tbx/doc/mfiles/GettingStarted.m) for complete U.S.,
-Canada, and euro-area examples. The companion
-[RecreateHLW2023USInputFromFRED.m](tbx/doc/mfiles/RecreateHLW2023USInputFromFRED.m)
-rebuilds the U.S. core input series with `fredrs`.
+Canada, and euro-area examples.
 
 ## Models
 

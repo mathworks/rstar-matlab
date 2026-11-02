@@ -51,10 +51,16 @@ else
     phiIndex = [];
 end
 [theta0, lb, ub, schedule] = bounds(theta0, options, is2023, 1, T, phiIndex);
-xi0 = 100 * hpfilter(y(5:end), Smoothing=36000);
-xi0 = xi0(4:-1:2);
-[theta, logL, filtered, smoothed, cov0, optimization] = fit(Y, theta0, lb, ub, .2*eye(3), ...
-    @(p,c) stage1Map(p,Y,X,xi0,c,schedule,is2023), optimizationOptions(options));
+if is2023
+    xi0 = 100 * hpfilter(y(5:end), Smoothing=36000);
+    xi0 = xi0(4:-1:2);
+    [theta, logL, filtered, smoothed, cov0, optimization] = fit(Y, theta0, lb, ub, .2*eye(3), ...
+        @(p,c) stage1Map(p,Y,X,xi0,c,schedule,true), optimizationOptions(options));
+else
+    [theta, logL, filtered, smoothed, xi0, cov0, optimization] = fitOriginalLW( ...
+        Y, theta0, lb, ub, @(p) stage1Map(p,Y,X,[],[],schedule,false), ...
+        struct("Stage",1,"OptimizationOptions",optimizationOptions(options)));
+end
 out = struct("theta",theta(:),"logLikelihood",logL,"filteredStates",filtered, ...
     "smoothedStates",smoothed,"potentialFiltered",filtered(:,1)/100, ...
     "potentialSmoothed",smoothed(:,1)/100,"outputGapFiltered", ...
@@ -99,16 +105,18 @@ else
     phiIndex = [];
 end
 [theta0, lb, ub, schedule] = bounds(theta0, options, is2023, 2, T, phiIndex);
-trend = hpfilter(y(5:end), Smoothing=36000);
-growth = diff(trend);
 if is2023
+    trend = hpfilter(y(5:end), Smoothing=36000);
+    growth = diff(trend);
     xi0 = [100 * trend(4:-1:2); 100 * growth(3:-1:1)];
+    [theta, logL, filtered, smoothed, cov0, optimization] = fit(Y, theta0, lb, ub, .2 * eye(numel(xi0)), ...
+        @(p, c) stage2Map(p, Y, X, lambdaG, xi0, c, schedule, true), ...
+        optimizationOptions(options));
 else
-    xi0 = [100 * trend(4:-1:2); 100 * growth(3)];
+    [theta, logL, filtered, smoothed, xi0, cov0, optimization] = fitOriginalLW( ...
+        Y, theta0, lb, ub, @(p) stage2Map(p,Y,X,lambdaG,[],[],schedule,false), ...
+        struct("Stage",2,"OptimizationOptions",optimizationOptions(options)));
 end
-[theta, logL, filtered, smoothed, cov0, optimization] = fit(Y, theta0, lb, ub, .2 * eye(numel(xi0)), ...
-    @(p, c) stage2Map(p, Y, X, lambdaG, xi0, c, schedule, is2023), ...
-    optimizationOptions(options));
 potential = [smoothed(1,[3, 2])'; smoothed(:,1)];
 gapSmoothed = 100 * y(7:end) - potential - phi(theta, phiIndex) * dummy(7:end);
 out = struct("theta", theta(:), "logLikelihood", logL, ...
@@ -152,11 +160,19 @@ regressors = stage3Regressors(logOutput, inflation, realRate, oilInflation, ...
     bounds(initialParameters, options, usesCovidAdjustments, 3, numberOfPeriods, phiIndex);
 initialState = stage3InitialState(logOutput, usesCovidAdjustments);
 
-[parameters, logLikelihood, filteredStates, smoothedStates, initialCovariance, optimization] = ...
-    fit(observations, initialParameters, lowerBounds, upperBounds, ...
-    .2 * eye(numel(initialState)), @(parameter, covariance) stage3Map( ...
-    parameter, observations, regressors, lambdaG, lambdaZ, initialState, ...
-    covariance, kappaSchedule, usesCovidAdjustments), optimizationOptions(options));
+if usesCovidAdjustments
+    [parameters, logLikelihood, filteredStates, smoothedStates, initialCovariance, optimization] = ...
+        fit(observations, initialParameters, lowerBounds, upperBounds, ...
+        .2 * eye(numel(initialState)), @(parameter, covariance) stage3Map( ...
+        parameter, observations, regressors, lambdaG, lambdaZ, initialState, ...
+        covariance, kappaSchedule, true, false), optimizationOptions(options));
+else
+    [parameters, logLikelihood, filteredStates, smoothedStates, initialState, initialCovariance, optimization] = ...
+        fitOriginalLW(observations, initialParameters, lowerBounds, upperBounds, ...
+        @(parameter,covariance,initialize) stage3Map(parameter,observations,regressors, ...
+        lambdaG,lambdaZ,initialState,covariance,kappaSchedule,false,initialize), ...
+        struct("Stage",3,"OptimizationOptions",optimizationOptions(options)));
+end
 
 zStateIndex = 6 + usesCovidAdjustments;
 trendFiltered = 4 * filteredStates(:,4);
@@ -210,13 +226,17 @@ end
 function initialState = stage3InitialState(logOutput, usesCovidAdjustments)
 %stage3InitialState Initialize potential output, growth, and z states.
 
-trend = hpfilter(logOutput(5:end), Smoothing=36000);
-growth = diff(trend);
 if usesCovidAdjustments
+    trend = hpfilter(logOutput(5:end), Smoothing=36000);
+    growth = diff(trend);
     initialState = [100 * trend(4:-1:2); 100 * growth(3:-1:1); zeros(3,1)];
 else
-    initialState = [100 * trend(4:-1:2); 100 * growth(3); ...
-        100 * growth(3); 0; 0];
+    periods = (1:numel(logOutput)-4)';
+    design = [ones(numel(periods),1), periods, max(periods-56,0), max(periods-142,0)];
+    coefficients = design \ logOutput(5:end);
+    trend = design * coefficients;
+    initialState = [100 * trend(5:-1:3); 100 * coefficients(2); ...
+        100 * coefficients(2); 0; 0];
 end
 end
 
@@ -240,9 +260,12 @@ else
     phillipsSlopeIndex = 8 - 2 * (stage == 3);
     scaleIndices = (numel(theta) - 2 - is2023):numel(theta) - is2023;
 end
-lb(phillipsSlopeIndex) = options.PhillipsCurveLowerBound;
-theta(phillipsSlopeIndex) = max(theta(phillipsSlopeIndex), ...
-    lb(phillipsSlopeIndex));
+% The original LW driver constrains Phillips slopes only in stages 2 and 3.
+if is2023 || stage > 1
+    lb(phillipsSlopeIndex) = options.PhillipsCurveLowerBound;
+    theta(phillipsSlopeIndex) = max(theta(phillipsSlopeIndex), ...
+        lb(phillipsSlopeIndex));
+end
 if stage > 1
     ub(3) = options.ISCurveUpperBound;
     theta(3) = min(theta(3), ub(3));
@@ -302,15 +325,28 @@ if usesCovidAdjustments
         -outputLag2 * phi, 0];
 end
 
-timeIndex = (1:size(observations,1))';
-observations(:,1) = observations(:,1) - timeIndex * parameters(8);
-regressors(:,1) = regressors(:,1) - (timeIndex - 1) * parameters(8);
-regressors(:,2) = regressors(:,2) - (timeIndex - 2) * parameters(8);
-
-Mean0 = initialState;
-Cov0 = initialCovariance;
-StateType = [2, 2, 2];
-DeflateY = observations - regressors * regressionCoefficients;
+if usesCovidAdjustments
+    timeIndex = (1:size(observations,1))';
+    observations(:,1) = observations(:,1) - timeIndex * parameters(8);
+    regressors(:,1) = regressors(:,1) - (timeIndex - 1) * parameters(8);
+    regressors(:,2) = regressors(:,2) - (timeIndex - 2) * parameters(8);
+    Mean0 = initialState;
+    Cov0 = initialCovariance;
+    StateType = [2, 2, 2];
+    DeflateY = observations - regressors * regressionCoefficients;
+else
+    DeflateY = observations - regressors * regressionCoefficients;
+    drift = [parameters(8); 0; 0];
+    [Mean0, Cov0] = originalLWInitialization(A,B,C,D,DeflateY, ...
+        struct("Stage",1,"Drift",drift));
+    % A fixed constant state represents the reference's drift in actual levels.
+    A = [A, drift; zeros(1,3), 1];
+    B = [B; zeros(1,size(B,2))];
+    C = [C, zeros(2,1)];
+    Mean0 = [Mean0; 1];
+    Cov0 = blkdiag(Cov0, 0);
+    StateType = [2, 2, 2, 1];
+end
 end
 
 function [A, B, C, D, Mean0, Cov0, StateType, DeflateY] = ...
@@ -361,15 +397,19 @@ if usesCovidAdjustments
         -outputLag2 * phi, 0];
 end
 
-Mean0 = initialState;
-Cov0 = initialCovariance;
 StateType = [0, 0, 0, repmat(2,1,size(A,1)-3)];
 DeflateY = observations - regressors * regressionCoefficients;
+if usesCovidAdjustments
+    Mean0 = initialState;
+    Cov0 = initialCovariance;
+else
+    [Mean0, Cov0] = originalLWInitialization(A,B,C,D,DeflateY,struct("Stage",2));
+end
 end
 
 function [A, B, C, D, Mean0, Cov0, StateType, DeflateY] = stage3Map( ...
         parameters, observations, regressors, lambdaG, lambdaZ, initialState, ...
-        initialCovariance, kappaSchedule, usesCovidAdjustments)
+        initialCovariance, kappaSchedule, usesCovidAdjustments, initializeOriginal)
 %stage3Map Map stage-3 parameters to the LW state-space representation.
 
 outputLag1 = parameters(1);
@@ -405,6 +445,10 @@ end
 
 B = diag([potentialOutputStd, zeros(1, numberOfStates - 1)]);
 B(4, 4) = lambdaG * potentialOutputStd;
+if ~usesCovidAdjustments
+    % Original LW shares the growth shock with potential output, so B*B' has Q(1,4).
+    B(1, 4) = B(4, 4);
+end
 zStateIndex = 6 + usesCovidAdjustments;
 B(zStateIndex, zStateIndex) = lambdaZ * outputGapStd / interestRateSlope;
 
@@ -442,10 +486,131 @@ if usesCovidAdjustments
         -outputLag2 * covidPhi, 0];
 end
 
-Mean0 = initialState;
-Cov0 = initialCovariance;
 StateType = [0, 0, 0, 2, 2, 0, 0, zeros(1, 2 * usesCovidAdjustments)];
 DeflateY = observations - regressors * regressionCoefficients;
+if ~usesCovidAdjustments && initializeOriginal
+    [Mean0, Cov0] = originalLWInitialization(A,B,C,D,DeflateY, ...
+        struct("Stage",3,"FallbackMean",initialState,"FallbackCovariance",initialCovariance));
+else
+    Mean0 = initialState;
+    Cov0 = initialCovariance;
+end
+end
+
+function [parameters, logLikelihood, filtered, smoothed, mean0, cov0, optimization] = ...
+        fitOriginalLW(observations, initialParameters, lowerBounds, upperBounds, parameterMap, configuration)
+% Original stages 1/2 initialize inside the likelihood; only stage 3 needs a preliminary fit.
+physicalStates = [3, 4, 7];
+physicalStates = physicalStates(configuration.Stage);
+covariance = [];
+optimization = struct;
+if configuration.Stage == 3
+    model = ssm(@(candidate) parameterMap(candidate, .2*eye(physicalStates), false));
+    [preliminaryModel, preliminaryParameters, ~, ~, preliminaryOutput] = estimate( ...
+        model, observations, initialParameters, Options=configuration.OptimizationOptions, ...
+        lb=lowerBounds, ub=upperBounds, Display="off");
+    [~, ~, firstForecast] = filter(preliminaryModel, observations(1,:));
+    covariance = firstForecast.ForecastedStatesCov;
+    optimization.preliminary = preliminaryOutput;
+    optimization.preliminaryParameters = preliminaryParameters;
+    model = ssm(@(candidate) parameterMap(candidate, covariance, true));
+else
+    model = ssm(parameterMap);
+end
+[~, parameters, ~, logLikelihood, finalOutput] = estimate(model, observations, initialParameters, ...
+    Options=configuration.OptimizationOptions, lb=lowerBounds, ub=upperBounds, Display="off");
+filtered = filter(model, observations, Params=parameters);
+smoothed = smooth(model, observations, Params=parameters);
+[A,B,C,D,~,~,~,deflated] = model.ParamMap(parameters);
+diagnosticConfiguration = struct("Stage",configuration.Stage);
+if configuration.Stage == 1
+    diagnosticConfiguration.Drift = A(1:physicalStates,end);
+    A = A(1:physicalStates,1:physicalStates);
+    B = B(1:physicalStates,:);
+    C = C(:,1:physicalStates);
+elseif configuration.Stage == 3
+    diagnosticConfiguration.FallbackMean = preliminaryModel.Mean0;
+    diagnosticConfiguration.FallbackCovariance = covariance;
+end
+[mean0,cov0,initialization] = originalLWInitialization(A,B,C,D,deflated,diagnosticConfiguration);
+filtered = filtered(:,1:physicalStates);
+smoothed = smoothed(:,1:physicalStates);
+mean0 = mean0(1:physicalStates);
+cov0 = cov0(1:physicalStates,1:physicalStates);
+optimization.final = finalOutput;
+optimization.initialization = initialization;
+end
+
+function [mean0, cov0, method] = originalLWInitialization(A,B,C,D,deflated,configuration)
+% Match the original R GLS design, period ordering and unweighted covariance scale.
+numberOfStates = size(A,1);
+numberOfSeries = size(C,1);
+numberOfObservations = 5;
+if configuration.Stage == 1
+    numberOfObservations = 4;
+end
+if iscell(D)
+    measurementFactor = D{1};
+else
+    measurementFactor = D;
+end
+Q = B*B';
+R = measurementFactor*measurementFactor';
+powers = zeros(numberOfStates,numberOfStates,numberOfObservations);
+powers(:,:,1) = eye(numberOfStates);
+for index = 2:numberOfObservations
+    powers(:,:,index) = powers(:,:,index-1)*A;
+end
+design = zeros(numberOfSeries*numberOfObservations,numberOfStates);
+omega = zeros(numberOfSeries*numberOfObservations);
+response = reshape(deflated(1:numberOfObservations,:)',[],1);
+drift = zeros(numberOfStates,1);
+if isfield(configuration,"Drift")
+    drift = configuration.Drift;
+end
+offset = zeros(numberOfStates,1);
+for period = 0:numberOfObservations-1
+    rows = period*numberOfSeries+(1:numberOfSeries);
+    design(rows,:) = C*powers(:,:,period+1);
+    response(rows) = response(rows)-C*offset;
+    offset = A*offset+drift;
+    for other = 0:period
+        columns = other*numberOfSeries+(1:numberOfSeries);
+        block = zeros(numberOfSeries);
+        for shock = 1:other
+            block = block+C*powers(:,:,period-shock+1)*Q*powers(:,:,other-shock+1)'*C';
+        end
+        if period == other
+            block = block+R;
+        end
+        omega(rows,columns) = block;
+        omega(columns,rows) = block';
+    end
+end
+% The seven-state original model has an unobservable GLS design. The rank guard
+% ensures roundoff cannot enter the reference's dimensionally invalid GLS branch.
+if configuration.Stage == 3 && (rank(design) < numberOfStates || det(omega) <= 1e-16)
+    mean0 = configuration.FallbackMean;
+    cov0 = configuration.FallbackCovariance;
+    method = "trend-fallback";
+    return
+end
+information = design'*(omega\design);
+if configuration.Stage == 3 && det(information) <= 1e-16
+    mean0 = configuration.FallbackMean;
+    cov0 = configuration.FallbackCovariance;
+    method = "trend-fallback";
+    return
+end
+mean0 = information\(design'*(omega\response));
+residuals = response-design*mean0;
+denominator = numberOfSeries*numberOfObservations-numberOfStates;
+if configuration.Stage == 1
+    denominator = 3; % Literal denominator in the original replication code.
+end
+cov0 = information\(eye(numberOfStates)*sum(residuals.^2)/denominator);
+cov0 = (cov0+cov0')/2;
+method = "gls";
 end
 
 function [logOutput, inflation, oilInflation, importInflation, realRate, covidDummy] = ...

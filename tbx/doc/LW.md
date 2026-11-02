@@ -45,6 +45,28 @@ legend(Location="southwest")
 `results.stage3` contains `rstarFiltered`, `rstarSmoothed`,
 `trendFiltered`, `trendSmoothed`, `zFiltered`, and `zSmoothed`.
 
+## Initialization and constraints
+
+Original LW uses parameter-dependent GLS initialization from the first four
+observations in stage 1 and the first five in stage 2. Stage 3 uses the
+reference piecewise-trend mean and a preliminary fit to obtain its first
+forecast covariance; an unidentifiable GLS design selects the trend fallback.
+The rank guard prevents numerical roundoff from entering the reference's
+invalid seven-state GLS covariance branch.
+
+Stage 1 represents deterministic growth in actual potential-output levels.
+Its reported state arrays contain the three physical states, without the
+internal constant used to represent drift. `initialState` and
+`initialCovariance` are the effective physical initial moments at the fitted
+parameters.
+
+`PhillipsCurveLowerBound` applies to stages 2 and 3; stage 1 is unconstrained,
+as in the original R driver. `optimization.final` is available for every
+stage. Only stage 3 has `optimization.preliminary` and
+`optimization.preliminaryParameters`; `optimization.initialization` records
+`"gls"` or `"trend-fallback"`. LW2023 retains its separate HP/two-pass
+initialization procedure.
+
 ## Reference
 
 Laubach, T., and J. C. Williams (2003). "Measuring the Natural Rate of
