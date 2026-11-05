@@ -1,9 +1,12 @@
 function model = rstar(modelName, options)
-%rstar Construct a model object for a named published r-star specification.
+%RSTAR Construct a model object for a named published r-star specification.
 %
 %   model = rstar(modelName) uses default model-specific settings.
+%
 %   model = rstar(modelName, options) uses options returned by
 %   rstarOptions. Call estimate(model, data) to run the estimator.
+%
+%   <a href="matlab:rstardoc">Documentation</a>
 %
 %   Copyright 2026 The MathWorks, Inc.
 

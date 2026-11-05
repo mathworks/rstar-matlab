@@ -1,4 +1,4 @@
-# Rstar toolbox
+# Rstar toolbox — Natural Rate of Interest Estimation
 
 Rstar estimates the natural rate of interest with the Laubach-Williams (LW)
 and Holston-Laubach-Williams (HLW) specifications. The toolbox provides the

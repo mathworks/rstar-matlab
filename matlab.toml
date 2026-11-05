@@ -4,7 +4,7 @@ package = []
 [folders]
 path = [
     "tbx/doc",
-    "tbx/rstar",
+    "tbx/rstartoolbox",
 ]
 test = [
     "tests",

@@ -6,10 +6,10 @@ import matlab.buildtool.tasks.*
 
 plan = buildplan(localfunctions);
 plan.DefaultTasks = "package";
-plan('check') = CodeIssuesTask(SourceFiles = 'tbx/rstar',WarningThreshold = 0);
-plan('test') = TestTask('tests', SourceFiles = 'tbx/rstar', ...
-    TestResults = 'public/results.html', ...
-    CodeCoverageResults=["public/coverage.xml", "public/coverage.html"]);
+plan('check') = CodeIssuesTask(SourceFiles = fullfile('tbx','rstartoolbox'),WarningThreshold = 0);
+plan('test') = TestTask('tests', SourceFiles = fullfile('tbx','rstartoolbox'), ...
+    TestResults = fullfile("public","results.html"), ...
+    CodeCoverageResults=[fullfile("public'""coverage.xml"), fullfile("public","coverage.html")]);
 % Model-scoped development runs avoid unrelated estimations and coverage.
 plan('testLW') = TestTask('tests', Tag='LW');
 plan('testLW2023') = TestTask('tests', Tag='LW2023');
@@ -49,7 +49,7 @@ options.AuthorEmail = "ebenetce@mathworks.com";
 options.AuthorName = "Eduard Benet Cerda";
 options.AuthorCompany = "MathWorks";
 options.ToolboxName = "Rstar";
-options.PackageName = "rstar";
+options.PackageName = "Rstar";
 options.ToolboxVersion = v;
 options.Summary = "Natural-rate estimators for LW and HLW models.";
 options.OutputFile = outputFile;
@@ -63,7 +63,7 @@ function generatecontentsTask(~)
 
 projectRoot = currentProject().RootFolder;
 templateFile = fullfile(projectRoot, "Contents.inc");
-contentsFile = fullfile(projectRoot, "tbx", "rstar", "Contents.m");
+contentsFile = fullfile(projectRoot, "tbx", "rstartoolbox", "Contents.m");
 version = releaseVersion();
 
 dateText = string(datetime("today", Format="dd-MMM-yyyy", Locale="en_US"));
