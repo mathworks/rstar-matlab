@@ -7,7 +7,7 @@ function model = rstar(modelName, options)
 %   rstarOptions. Call estimate(model, data) to run the estimator.
 %
 %   <a href="matlab:rstardoc">Documentation</a>
-%
+
 %   Copyright 2026 The MathWorks, Inc.
 
     arguments

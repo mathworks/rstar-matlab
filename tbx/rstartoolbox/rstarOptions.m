@@ -2,9 +2,12 @@ function options = rstarOptions(modelName, varargin)
 %rstarOptions Construct settings for a named published r-star model.
 %
 %   options = rstarOptions(modelName) returns default settings.
+%
 %   options = rstarOptions(modelName, Name=Value) applies model-specific
 %   settings. Supported model names are "LW", "LW2023", "HLW", and "HLW2023".
 %
+%   <a href="matlab:rstardoc">Documentation</a>
+
 %   Copyright 2026 The MathWorks, Inc.
 
     arguments
