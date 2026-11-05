@@ -1,7 +1,10 @@
 function [estimatedModel, parameters, logLikelihood, output] = ...
         fitParameters(model, observations, seed, lowerBounds, upperBounds, options)
-%fitParameters Fit an ssm, preserve user callbacks, and reject unsuccessful termination.
+%fitParameters Fit an ssm, preserve user callbacks, and reject unsuccessful
+%termination.
+
 % Copyright 2026 The MathWorks, Inc.
+
 arguments
     model (1,1) ssm
     observations (:,:) double {mustBeFinite,mustBeReal}

@@ -1,9 +1,11 @@
 function [parameters, residuals] = initialCovidIS(gap, realRate, indicator, options, presample)
-%initialCovidIS Match the reference COVID IS starting fit and residual convention.
+%initialCovidIS Match the reference COVID IS starting fit and residual
+%convention.
 %
-% Parameters are [a1;a2;phi] without a rate, or [a1;a2;ar;a0;phi]
-% with one. The caller uses T-numel(parameters) for the reference scale,
-% even when phi was inserted after fitting rather than estimated.
+% Parameters are [a1;a2;phi] without a rate, or [a1;a2;ar;a0;phi] with one.
+% The caller uses T-numel(parameters) for the reference scale, even when
+% phi was inserted after fitting rather than estimated.
+
 % Copyright 2026 The MathWorks, Inc.
 
 arguments

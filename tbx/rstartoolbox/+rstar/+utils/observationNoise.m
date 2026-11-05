@@ -1,7 +1,7 @@
 function noise = observationNoise(parameters, outputGapStandardDeviation, ...
         inflationStandardDeviation, kappaSchedule)
 %observationNoise Construct period-specific measurement-noise factors.
-%
+
 %   Copyright 2026 The MathWorks, Inc.
 
 arguments

@@ -6,7 +6,7 @@ function [parameters, logLikelihood, filteredStates, smoothedStates, initialCova
 %   [PARAMETERS,LOGLIKELIHOOD,FILTEREDSTATES,SMOOTHEDSTATES,INITIALCOVARIANCE,
 %   OPTIMIZATION] = fitStateSpace(...) also returns the optimizer summaries
 %   from the preliminary covariance-initialization fit and final fit.
-%
+
 %   Copyright 2026 The MathWorks, Inc.
 
 arguments

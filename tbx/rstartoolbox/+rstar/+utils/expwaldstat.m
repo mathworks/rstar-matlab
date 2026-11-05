@@ -8,7 +8,7 @@ function [lambda, exponentialWald, lambdaIndex] = expwaldstat(response, predicto
 %   lambda = rstar.utils.expwaldstat(..., Weights=weights) uses weighted
 %   least squares. Scale controls the denominator used to convert the
 %   table index to lambda and defaults to the number of observations.
-%
+
 %   Copyright 2026 The MathWorks, Inc.
 
 arguments

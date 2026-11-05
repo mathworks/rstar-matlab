@@ -4,7 +4,7 @@ function [coefficients, residuals, standardDeviation] = ols(design, response)
 %   [coefficients, residuals, standardDeviation] = rstar.utils.ols(design,
 %   response) regresses the column vector response on the columns of
 %   design. standardDeviation is the residual standard deviation.
-%
+
 %   Copyright 2026 The MathWorks, Inc.
 
 arguments

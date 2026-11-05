@@ -5,7 +5,7 @@ function [parameters, lowerBounds, upperBounds, schedule] = appendKappaParameter
 %   KappaInputs must contain Name, StartDate, EndDate, InitialValue,
 %   LowerBound, and UpperBound. StartDate and EndDate identify inclusive
 %   calendar-quarter intervals.
-%
+
 %   Copyright 2026 The MathWorks, Inc.
 
 arguments

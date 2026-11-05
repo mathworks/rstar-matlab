@@ -1,7 +1,9 @@
 function factor = hlwStage3InnovationFactor(lambdaG,lambdaZ,sigmaPotential,sigmaGap,rateSlope)
-%hlwStage3InnovationFactor Factor the original HLW covariance, including zero-scale limits.
-% Kept independently testable because the optimizer can visit sigmaPotential=0.
+%hlwStage3InnovationFactor Factor the original HLW covariance, including
+%zero-scale limits.
+
 % Copyright 2026 The MathWorks, Inc.
+
 arguments
     lambdaG (1,1) double {mustBeFinite,mustBeReal,mustBeNonnegative}
     lambdaZ (1,1) double {mustBeFinite,mustBeReal,mustBeNonnegative}

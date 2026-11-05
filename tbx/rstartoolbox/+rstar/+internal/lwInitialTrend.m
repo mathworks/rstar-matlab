@@ -1,7 +1,7 @@
 function [trend,coefficients,knots] = lwInitialTrend(logOutput,data)
 %lwInitialTrend Calendar-stable LW deterministic trend; retain undated
 %reference alignment.
-%
+
 % Copyright 2026 The MathWorks, Inc.
 
 arguments

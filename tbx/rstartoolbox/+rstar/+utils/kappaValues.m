@@ -1,6 +1,6 @@
 function values = kappaValues(parameters, schedule)
 %kappaValues Expand a kappa parameter schedule to period-specific values.
-%
+
 %   Copyright 2026 The MathWorks, Inc.
 
 arguments

@@ -9,7 +9,7 @@ function [data, options] = prepareQuarterlyData(data, options, numberOfPresample
 %   selected sample as a table with the canonical variable name date. If
 %   SampleStart or SampleEnd is NaT, the returned options set it to the
 %   earliest estimable and final available quarters, respectively.
-%
+
 %   Copyright 2026 The MathWorks, Inc.
 
 arguments

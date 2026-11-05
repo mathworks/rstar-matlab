@@ -1,6 +1,9 @@
 function stage = describeStage(stage,data,modelName,stageNumber)
-%describeStage Add aligned public series and explicit metadata without changing legacy fields.
+%describeStage Add aligned public series and explicit metadata without
+%changing legacy fields.
+
 % Copyright 2026 The MathWorks, Inc.
+
 arguments
     stage (1,1) struct
     data table

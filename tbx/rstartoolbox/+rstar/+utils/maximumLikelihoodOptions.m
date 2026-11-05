@@ -4,7 +4,7 @@ function options = maximumLikelihoodOptions(nvArgs)
 %   options = rstar.utils.maximumLikelihoodOptions creates fmincon
 %   settings used by the r-star estimators. Specify name-value arguments
 %   from optim.options.Fmincon to override the project defaults.
-%
+
 %   Copyright 2026 The MathWorks, Inc.
 
 arguments
