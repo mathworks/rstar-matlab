@@ -71,15 +71,14 @@ url = "https://www.newyorkfed.org/medialibrary/media/research/economists/william
 data = readtable(url, Sheet="US input data", ...
     VariableNamingRule="preserve", TextType="string");
 
-results = rstar("HLW2023",rstarOptions("HLW2023")).estimate(data);
+results = rstar("HLW2023").estimate(data);
 
 plot(results.series.Date,results.series.rstarFiltered,LineWidth=2)
 ylabel("Annualized percentage points")
 grid on
 ```
 
-See [GettingStarted.m](tbx/doc/mfiles/GettingStarted.m) for complete U.S.,
-Canada, and euro-area examples.
+See [Documentation](tbx/doc/index.md) for a complete specification and further examples.
 
 ## Models
 
