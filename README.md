@@ -15,21 +15,6 @@ published inputs and estimates are provided by the
 
 Rstar turns the multi-stage LW and HLW estimation procedure into a tested, reusable MATLAB workflow: supply a quarterly table, choose a published specification, and obtain filtered estimates and diagnostics. It is useful when you need to reproduce a vintage, update the estimates with new data, or apply the models consistently without maintaining a bespoke collection of estimation scripts.
 
-<p align="center">
-  <img
-    src="media/HLW2023current.png"
-    alt="Current HLW2023 estimates"
-    width="50%">
-</p>
-
-<p align="center">
-  <em>
-    Current U.S. natural-rate estimate from the COVID-adjusted
-    Holston–Laubach–Williams (HLW2023) model, using the current
-    New York Fed input vintage.
-  </em>
-</p>
-
 ## Requirements
 
 - MATLAB R2024a or newer
@@ -66,21 +51,45 @@ setSecret("FREDKEY", "your-fred-api-key")
 
 ## Quick start
 
+To replicate the current U.S. natural-rate estimate from the COVID-adjusted Holston–Laubach–Williams (HLW2023) model, using the current New York Fed input vintage one can simply read the input data.
+
 ```matlab
 url = "https://www.newyorkfed.org/medialibrary/media/research/economists/williams/data/Holston_Laubach_Williams_current_estimates.xlsx";
-data = readtable(url, Sheet="US input data", ...
-    VariableNamingRule="preserve", TextType="string");
-
-results = rstar("HLW2023").estimate(data);
-
-plot(results.series.Date,results.series.rstarFiltered,LineWidth=2)
-ylabel("Annualized percentage points")
-grid on
+data = readtable(url, Sheet="US input data", VariableNamingRule="preserve");
 ```
 
-See [Documentation](tbx/doc/index.md) for a complete specification and further examples.
+Create and estimate a HLW2023 model
 
-## Models
+```matlab
+results = rstar("HLW2023").estimate(data);
+```
+
+and plot the results
+
+```matlab
+dates = data.date(5:end);
+
+f = figure(Color="white",WindowStyle="normal");
+ax = axes(f);
+hold(ax, "on")
+plot(ax, dates, results.stage3.rstarFiltered, LineWidth=2, DisplayName="Natural rate")
+plot(ax, dates, results.stage3.trendFiltered, LineWidth=2, DisplayName="Trend growth")
+title("Current U.S. Holston-Laubach-Williams estimates")
+ylabel("Percent")
+xlim([datetime(1985,1,1), dates(end)])
+ylim([0, 4])
+grid on; box on;
+legend(Location="southwest")
+```
+
+<p align="center">
+  <img
+    src="media/HLW2023current.png"
+    alt="Current HLW2023 estimates"
+    width="50%">
+</p>
+
+## Models and Documentation
 
 | Model | Description |
 | --- | --- |
@@ -90,7 +99,7 @@ See [Documentation](tbx/doc/index.md) for a complete specification and further e
 | `HLW2023` | COVID-adjusted Holston-Laubach-Williams model |
 
 Create a model with `rstar(modelName, options)` and configuration with
-`rstarOptions(modelName)`.
+`rstarOptions(modelName)`. See [Documentation](tbx/doc/index.md) for a complete specification
 
 ## Test and package
 
@@ -98,17 +107,14 @@ Tests download the current NY Fed workbooks into a temporary cache on first
 use.
 
 ```matlab
-buildtool test
-buildtool package
+>> buildtool test
+>> buildtool package
 ```
 
 `buildtool package` runs code checks, tests, documentation generation, and
 creates `release/Rstar.mltbx`.
 
 Before a local package build, set its version with `setenv("RSTAR","v1.2.3")`.
-For development, run the following tasks from the MATLAB command window in
-the project folder. `buildtool` opens the project and configures its paths
-automatically; no manual `addpath` is needed.
 
 | Task | Coverage |
 | --- | --- |
@@ -127,20 +133,16 @@ so they are not entirely estimation-free.
 For example, after changing HLW2023 code:
 
 ```matlab
-buildtool testShared testHLW2023 check
+>> buildtool testShared testHLW2023 check
 ```
 
 Tests use two kinds of reference data:
 
-- Current-vintage integration tests use NY Fed workbooks cached in
-  `fullfile(tempdir,"rstar-test-data")`. Network access is needed when the
+- Current-vintage integration tests use NY Fed workbooks. Network access is needed when the
   workbooks are absent; cached files are not automatically refreshed.
 - Frozen regression evidence in `tests/fixtures` includes original-LW
   states, likelihoods, and initialization/covariance checks, plus captured
-  COVID-adjusted R starting fits. These fixtures do not require a running
-  R container. Updating the workbook cache changes the tested vintage;
-  frozen fixtures should only be regenerated deliberately from verified
-  reference runs, not to accommodate failing assertions.
+  COVID-adjusted starting fits.
 
 ## Results and interpretation
 
