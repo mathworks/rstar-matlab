@@ -11,7 +11,7 @@ arguments
     data table
     options (1, 1) rstar.Options
     usesCovidAdjustments (1, 1) logical
-    stageNumber (1, 1) double {mustBeInteger, mustBeBetween(stageNumber, 1, 3)}
+    stageNumber (1, 1) double {mustBeInteger, mustBeGreaterThanOrEqual(stageNumber, 1), mustBeLessThanOrEqual(stageNumber, 3)}
     lambdaG (1, 1) double {mustBeFinite, mustBeNonnegative} = 0
     lambdaZ (1, 1) double {mustBeFinite, mustBeNonnegative} = 0
 end

@@ -15,15 +15,19 @@ published inputs and estimates are provided by the
 
 Rstar turns the multi-stage LW and HLW estimation procedure into a tested, reusable MATLAB workflow: supply a quarterly table, choose a published specification, and obtain filtered estimates and diagnostics. It is useful when you need to reproduce a vintage, update the estimates with new data, or apply the models consistently without maintaining a bespoke collection of estimation scripts.
 
-<div align="center">
-  <img src="media/HLW2023current.png" alt="Illustrative U.S. HLW2023 natural-rate estimates" width="50%">
-  <br>
-  <img src="media/HLW2023current-caption.svg" alt="Static illustration of U.S. HLW2023 estimates, not a live data feed. Project benchmarks use inputs ending 2026Q2." width="50%">
-</div>
+<figure>
+  <img 
+    src="media/HLW2023current.png" 
+    alt="Current HLW2023 estimates" 
+    style="width: 50%; display: block; margin: auto;">
+
+  <figcaption style="width: 50%; margin: auto;"> Current U.S. natural-rate estimate from the COVID-adjusted Holston–Laubach–Williams (HLW2023) model, using the current New York Fed input vintage.
+  </figcaption>
+</figure>
 
 ## Requirements
 
-- MATLAB R2026b (the tested and packaged release; earlier runtimes are not validated).
+- MATLAB R2024a or newer
 - Econometrics Toolbox&trade;
 - Optimization Toolbox&trade;
 - Statistics and Machine Learning Toolbox&trade;
@@ -39,7 +43,7 @@ setSecret("FREDKEY", "your-fred-api-key")
 ## Install
 
 
-1. **Download** the [latest release](https://github.com/ebenetce/RstarMatlab/releases/latest/download/Rstar.mltbx), or pick an older version from the [releases page](https://github.com/ebenetce/RstarMatlab/releases).
+1. **Download** the [latest release](https://github.com/mathworks/RstarMatlab/releases/latest/download/Rstar.mltbx), or pick an older version from the [releases page](https://github.com/mathworks/RstarMatlab/releases).
 
 2. **Install** the toolbox by double-clicking `Rstar.mltbx`, or from the MATLAB command window (with the file in your current folder):
 
@@ -49,17 +53,21 @@ setSecret("FREDKEY", "your-fred-api-key")
     mpminstall("Rstar.mltbx", Prompt = false)
     ```
 
-   Earlier releases are not supported by this package; source compatibility
-   would need separate validation.
+   - **Earlier releases:**
+
+    ```matlab
+    matlab.addons.install("Rstar.mltbx")
+    ```
 
 ## Quick start
 
 ```matlab
-url = "https://www.newyorkfed.org/medialibrary/media/research/" + ...
-    "economists/williams/data/Holston_Laubach_Williams_current_estimates.xlsx";
+url = "https://www.newyorkfed.org/medialibrary/media/research/economists/williams/data/Holston_Laubach_Williams_current_estimates.xlsx";
 data = readtable(url, Sheet="US input data", ...
     VariableNamingRule="preserve", TextType="string");
-results = rstar("HLW2023",rstarOptions("HLW2023",Verbose=false)).estimate(data);
+
+results = rstar("HLW2023",rstarOptions("HLW2023")).estimate(data);
+
 plot(results.series.Date,results.series.rstarFiltered,LineWidth=2)
 ylabel("Annualized percentage points")
 grid on
@@ -94,9 +102,41 @@ buildtool package
 creates `release/Rstar.mltbx`.
 
 Before a local package build, set its version with `setenv("RSTAR","v1.2.3")`.
-Source builds also require the DocMaker dependency declared in `matlab.toml`.
-Configure DocMaker's converter credentials separately; no token belongs in this repository.
-For development, use [model-scoped test tasks](tests/README.md) to avoid unrelated fits.
+For development, run the following tasks from the MATLAB command window in
+the project folder. `buildtool` opens the project and configures its paths
+automatically; no manual `addpath` is needed.
+
+| Task | Coverage |
+| --- | --- |
+| `buildtool testLW` | Original LW unit and integration tests |
+| `buildtool testLW2023` | COVID-adjusted LW unit and integration tests |
+| `buildtool testHLW` | Original HLW unit and integration tests |
+| `buildtool testHLW2023` | COVID-adjusted HLW unit and integration tests |
+| `buildtool testShared` | Shared utilities, options, input validation, and workflow tests |
+| `buildtool testInitialization` | Starting-fit checks against captured original R code |
+
+Tasks select tests by their `TestTags`. A test can belong to more than one
+group. Model-scoped tasks avoid unrelated model fits and do not generate
+the full suite's coverage reports. Shared tests include small solver checks,
+so they are not entirely estimation-free.
+
+For example, after changing HLW2023 code:
+
+```matlab
+buildtool testShared testHLW2023 check
+```
+
+Tests use two kinds of reference data:
+
+- Current-vintage integration tests use NY Fed workbooks cached in
+  `fullfile(tempdir,"rstar-test-data")`. Network access is needed when the
+  workbooks are absent; cached files are not automatically refreshed.
+- Frozen regression evidence in `tests/fixtures` includes original-LW
+  states, likelihoods, and initialization/covariance checks, plus captured
+  COVID-adjusted R starting fits. These fixtures do not require a running
+  R container. Updating the workbook cache changes the tested vintage;
+  frozen fixtures should only be regenerated deliberately from verified
+  reference runs, not to accommodate failing assertions.
 
 ## Results and interpretation
 

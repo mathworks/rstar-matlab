@@ -8,22 +8,20 @@ function [coefficients, residuals, standardDeviation] = ols(design, response)
 %   Copyright 2026 The MathWorks, Inc.
 
 arguments
-    design {mustBeNumeric, mustBeReal, mustBeFinite, mustBeMatrix, mustBeNonempty}
-    response {mustBeNumeric, mustBeReal, mustBeFinite, mustBeMatrix, mustBeNonempty}
+    design   (:,:) {mustBeNumeric, mustBeReal, mustBeFinite, mustBeNonempty}
+    response (:,1) {mustBeNumeric, mustBeReal, mustBeFinite, mustBeNonempty}
 end
 
 if size(design,1) ~= size(response,1)
     error("rstar:utils:ols:IncompatibleSize", ...
         "Design and response must have the same number of rows.");
 end
-if size(response,2) ~= 1
-    error("rstar:utils:ols:InvalidResponse", ...
-        "Response must be a column vector.");
-end
+
 if size(design,1) <= size(design,2)
     error("rstar:utils:ols:InsufficientDegreesOfFreedom", ...
         "The regression needs more observations than coefficients.");
 end
+
 if rank(design) < size(design,2)
     error("rstar:utils:ols:RankDeficient", "The regression design must have full column rank.");
 end
