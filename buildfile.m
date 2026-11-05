@@ -39,6 +39,12 @@ end
 
 options = matlab.addons.toolbox.ToolboxOptions( ...
     packageFolder, "5d1f1c81-4b1a-4c9b-9b17-4b436f75e8b6");
+
+mdfiles = dir(fullfile(currentProject().RootFolder,"tbx", "doc", "*.md"));
+mdfiles = string(fullfile({mdfiles.folder}, {mdfiles.name}));
+[~,idx] = ismember(mdfiles, options.ToolboxFiles);
+options.ToolboxFiles(idx) = [];
+
 options.AuthorEmail = "ebenetce@mathworks.com";
 options.AuthorName = "Eduard Benet Cerda";
 options.AuthorCompany = "MathWorks";
@@ -48,7 +54,7 @@ options.ToolboxVersion = v;
 options.Summary = "Natural-rate estimators for LW and HLW models.";
 options.OutputFile = outputFile;
 options.MinimumMatlabRelease = "R2024a";
-options.ProductDependencies = ["Econometrics Toolbox","Optimization Toolbox"];
+options.ProductDependencies = ["Econometrics Toolbox", "Optimization Toolbox", "Statistics and Machine Learning Toolbox"];
 options.ToolboxGettingStartedGuide = fullfile(context.Plan.RootFolder, 'tbx', 'doc', 'mfiles', 'GettingStarted.m');
 matlab.addons.toolbox.packageToolbox(options);
 end
