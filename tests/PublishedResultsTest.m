@@ -14,7 +14,7 @@ classdef PublishedResultsTest < matlab.unittest.TestCase
         function estimatePublishedVintages(testCase)
             files = setupPublishedData;
 
-            testCase.LWInput = readtable(files.LW, Sheet="input data", ...
+            testCase.LWInput = readtimetable(files.LW, Sheet="input data", RowTimes="Date", ...
                 VariableNamingRule="preserve", TextType="string");
             testCase.LWPublishedData = readtable(files.LW, Sheet="data", ...
                 VariableNamingRule="preserve", TextType="string");
@@ -24,9 +24,9 @@ classdef PublishedResultsTest < matlab.unittest.TestCase
             lwOptions = rstarOptions("LW2023", Verbose=false);
             testCase.LWResult = rstar("LW2023", lwOptions).estimate(testCase.LWInput);
             testCase.verifyEqual(testCase.LWResult.options.SampleStart, ...
-                testCase.LWInput.Date(1) + calquarters(8));
+                testCase.LWInput.Properties.RowTimes(1) + calquarters(8));
             testCase.verifyEqual(testCase.LWResult.options.SampleEnd, ...
-                testCase.LWInput.Date(end));
+                testCase.LWInput.Properties.RowTimes(end));
 
         end
     end
@@ -86,7 +86,7 @@ classdef PublishedResultsTest < matlab.unittest.TestCase
                 testCase.LWResult.stage3.outputGapSmoothed];
             expected = testCase.LWPublishedData{:, [3:6, 8:11]};
 
-            testCase.verifyEqual(testCase.LWInput.Date(9:end), ...
+            testCase.verifyEqual(testCase.LWInput.Properties.RowTimes(9:end), ...
                 testCase.LWPublishedData.Var1);
             testCase.verifyEqual(actual, expected, AbsTol=0.06);
         end

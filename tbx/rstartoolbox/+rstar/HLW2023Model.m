@@ -54,7 +54,7 @@ function results = estimateStage1HLW2023(data, config)
 %estimateStage1HLW2023 Estimate stage 1 of the COVID-adjusted HLW-2023 model.
 
 arguments
-    data table
+    data timetable
     config (1,1) rstar.HLW2023Options = rstar.HLW2023Options
 end
 
@@ -140,7 +140,7 @@ function results = estimateStage2HLW2023(data, config, lambdaG)
 %estimateStage2HLW2023 Estimate stage 2 of the COVID-adjusted HLW-2023 model.
 
 arguments
-    data table
+    data timetable
     config (1,1) rstar.HLW2023Options
     lambdaG (1,1) double {mustBeFinite, mustBeNonnegative}
 end
@@ -300,7 +300,7 @@ function results = estimateStage3HLW2023(data, config, lambdaG, lambdaZ)
 %estimateStage3HLW2023 Estimate stage 3 of the COVID-adjusted HLW-2023 model.
 
 arguments
-    data table
+    data timetable
     config (1,1) rstar.HLW2023Options
     lambdaG (1,1) double {mustBeFinite, mustBeNonnegative}
     lambdaZ (1,1) double {mustBeFinite, mustBeNonnegative}

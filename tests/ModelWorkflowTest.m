@@ -7,7 +7,9 @@ classdef ModelWorkflowTest < matlab.unittest.TestCase
         function testVerboseWorkflowReportsEachStage(testCase)
             model = WorkflowTestModel;
 
-            output = evalc("result = model.estimate(table);");
+            data = timetable(ones(4,1), ...
+                RowTimes=datetime(2000,1,1)+calquarters((0:3)'));
+            output = evalc("result = model.estimate(data);");
 
             testCase.verifyEqual(result.lambdaG, 0.01, AbsTol=eps);
             testCase.verifyEqual(result.lambdaZ, 0.02, AbsTol=eps);
@@ -22,7 +24,9 @@ classdef ModelWorkflowTest < matlab.unittest.TestCase
             model = WorkflowTestModel;
             model.Verbose = false;
 
-            output = evalc("result = model.estimate(table);");
+            data = timetable(ones(4,1), ...
+                RowTimes=datetime(2000,1,1)+calquarters((0:3)'));
+            output = evalc("result = model.estimate(data);");
 
             testCase.verifyEmpty(output);
         end

@@ -5,7 +5,7 @@ estimator.
 
 ## Input data
 
-Pass a table with these variables:
+Pass a timetable with these variables:
 
 * `gdp.log`
 * `inflation`
@@ -19,9 +19,10 @@ original model ignores the additional date and COVID-indicator columns.
 
 ```matlab
 dataUrl = "https://www.newyorkfed.org/medialibrary/media/research/economists/williams/data/Holston_Laubach_Williams_current_estimates.xlsx";
-data = readtable(dataUrl, Sheet="US input data", VariableNamingRule="preserve");
+data = readtimetable(dataUrl, Sheet="US input data", RowTimes="date", ...
+    VariableNamingRule="preserve");
 results = rstar("HLW", rstarOptions("HLW", Verbose=false)).estimate(data);
-dates = data.date(5:end);
+dates = data.Properties.RowTimes(5:end);
 
 figure(Color="white",WindowStyle="normal")
 hold on

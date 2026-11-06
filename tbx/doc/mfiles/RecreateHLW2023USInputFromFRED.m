@@ -39,15 +39,13 @@ coreInputs = timetable(log(data.gdp), inflation, inflationExpectations, interest
 coreInputs = rmmissing(coreInputs);
 head(coreInputs) %[output:6ae493cd]
 %%
-%[text] ## Assemble the estimator input table
+%[text] ## Assemble the estimator input timetable
 %[text] The COVID indicator is a published HLW model input rather than a FRED series, so retrieve it from the current New York Fed workbook.
 hlwUrl = "https://www.newyorkfed.org/medialibrary/media/research/economists/williams/data/Holston_Laubach_Williams_current_estimates.xlsx";
-publishedInputs = readtable(hlwUrl, Sheet="US input data", VariableNamingRule="preserve", TextType="string");
+publishedInputs = readtimetable(hlwUrl, Sheet="US input data", RowTimes="date", VariableNamingRule="preserve", TextType="string");
 head(publishedInputs) %[output:28ccb735]
-covid = timetable(publishedInputs.("covid.ind"), RowTimes=publishedInputs.date, VariableNames="covid.ind");
+covid = publishedInputs(:,"covid.ind");
 hlwInputs = synchronize(coreInputs, covid, "intersection");
-hlwInputs = timetable2table(hlwInputs, ConvertRowTimes=true);
-hlwInputs.Properties.VariableNames(1) = {'date'};
 hlwInputs %[output:91e5c979]
 %%
 %[text] ## Helper functions

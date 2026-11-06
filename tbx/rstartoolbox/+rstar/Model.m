@@ -43,7 +43,7 @@ classdef (Abstract) Model < handle
 
             arguments
                 obj (1,1) rstar.Model
-                data {mustBeA(data, ["table", "timetable"])}
+                data timetable
             end
 
             obj.validateData(data);
@@ -58,23 +58,10 @@ classdef (Abstract) Model < handle
                         "Measurement %s must be a finite real numeric column.",measuredName);
                 end
             end
-            dateNames = string(data.Properties.VariableNames);
-            dateNames = dateNames(ismember(lower(dateNames),["date","time"]));
-            if numel(dateNames)>1
-                error("rstar:Model:AmbiguousDate","Provide a single date or time column.");
-            end
-            if isscalar(dateNames)
-                dates = data.(dateNames);
-                if ~isQuarterlyDates(dates)
-                    error("rstar:Model:InvalidDates", ...
-                        "Dates must be sorted, complete, nonmissing calendar-quarter starts.");
-                end
-            end
-            if istimetable(data)
-                dates = data.Properties.RowTimes;
-                if ~isQuarterlyDates(dates)
-                    error("rstar:Model:InvalidDates","Timetable row times must be complete calendar-quarter starts.");
-                end
+            dates = data.Properties.RowTimes;
+            if ~isQuarterlyDates(dates)
+                error("rstar:Model:InvalidDates", ...
+                    "Timetable row times must be sorted, complete, nonmissing calendar-quarter starts.");
             end
             previousOptions = obj.EstimationOptions;
             obj.EstimationOptions = obj.Options;
@@ -150,10 +137,7 @@ classdef (Abstract) Model < handle
         end
 
         function data = prepareData(~, data)
-            if istimetable(data)
-                data = timetable2table(data,ConvertRowTimes=true);
-                data.Properties.VariableNames{1} = 'date';
-            end
+            % Timetables are the public and internal data representation.
         end
 
         function lambda = estimateLambdaG(~, stage)

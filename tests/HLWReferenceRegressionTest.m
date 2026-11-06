@@ -14,8 +14,8 @@ classdef HLWReferenceRegressionTest < matlab.unittest.TestCase
             testCase.FixtureFolder = fullfile(fileparts(mfilename("fullpath")), "fixtures");
             testCase.Provenance = jsondecode(fileread(fullfile(testCase.FixtureFolder, ...
                 "hlw-original-2019q2-provenance.json")));
-            data = readtable(fullfile(testCase.FixtureFolder, "hlw-original-2019q2-input.csv"), ...
-                VariableNamingRule="preserve");
+            data = readtimetable(fullfile(testCase.FixtureFolder, "hlw-original-2019q2-input.csv"), ...
+                RowTimes="date", VariableNamingRule="preserve");
             options = rstarOptions("HLW", Verbose=false);
             testCase.Result = rstar("HLW", options).estimate(data);
         end

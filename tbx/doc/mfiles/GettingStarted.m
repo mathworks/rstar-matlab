@@ -9,11 +9,11 @@
 %[text] Download the current U.S. inputs, estimate the COVID-adjusted LW2023 model, and plot the filtered natural rate and trend growth.
 %[text] #### Gather the data
 lwUrl = "https://www.newyorkfed.org/medialibrary/media/research/economists/williams/data/Laubach_Williams_current_estimates.xlsx";
-lwData = readtable(lwUrl, Sheet="input data", VariableNamingRule="preserve");
+lwData = readtimetable(lwUrl, Sheet="input data", RowTimes="Date", VariableNamingRule="preserve");
 %[text] #### Estimate the appropriate model
 lwModel = rstar("LW2023", rstarOptions("LW2023", Verbose=false));
 lwResults = lwModel.estimate(lwData);
-lwDates = lwData.Date(9:end);
+lwDates = lwData.Properties.RowTimes(9:end);
 %[text] #### Plot the results
 plot(lwDates, lwResults.stage3.rstarFiltered, LineWidth=2, DisplayName="Natural rate") %[output:027f87e4]
 hold on %[output:027f87e4]
@@ -32,7 +32,7 @@ legend(Location="southwest") %[output:027f87e4]
 %[text] Estimate HLW2023 with a larger optimization budget for the current U.S. vintage.
 %[text] #### Gather the data
 hlwUrl = "https://www.newyorkfed.org/medialibrary/media/research/economists/williams/data/Holston_Laubach_Williams_current_estimates.xlsx";
-hlwData = readtable(hlwUrl, Sheet="US input data", VariableNamingRule="preserve");
+hlwData = readtimetable(hlwUrl, Sheet="US input data", RowTimes="date", VariableNamingRule="preserve");
 %[text] #### Estimate the model
 %[text] In this case, to cater for the more complex model, we adjust the estimation options of the model
 optimizer = rstar.utils.maximumLikelihoodOptions(MaxIterations=20000, MaxFunctionEvaluations=50000);
@@ -41,7 +41,7 @@ hlwModel = rstar("HLW2023", hlwOptions);
 hlwResults = hlwModel.estimate(hlwData);
 %%
 %[text] #### Plot the results
-hlwDates = hlwData.date(5:end);
+hlwDates = hlwData.Properties.RowTimes(5:end);
 hold off
 plot(hlwDates, hlwResults.stage3.rstarFiltered, LineWidth=2, DisplayName="Natural rate") %[output:9ca7bd2c]
 hold on %[output:9ca7bd2c]
@@ -60,13 +60,13 @@ legend(Location="southwest") %[output:9ca7bd2c]
 %[text] Reuse the HLW2023 settings for Canada. The euro-area specification includes an additional kappa parameter for 2023.
 %[text] #### Canada
 %[text] In the case of Canada we can simply re-use the same `HLW2023` model that we created before, we only need to re-estimate with the same data
-caData = readtable(hlwUrl, Sheet="CA input data", VariableNamingRule="preserve");
+caData = readtimetable(hlwUrl, Sheet="CA input data", RowTimes="date", VariableNamingRule="preserve");
 hlwModel.Verbose = false;
 caResults = hlwModel.estimate(caData);
 %%
 %[text] #### Euro area
 %[text] The Euro Area has some added complexity as we have an additional kappa constraint for 2023.
-eaData = readtable(hlwUrl, Sheet="EA input data", VariableNamingRule="preserve");
+eaData = readtimetable(hlwUrl, Sheet="EA input data", RowTimes="date", VariableNamingRule="preserve");
 kappaInputs = rstar.CovidAdjustedOptions.defaultKappaInputs();
 kappaInputs(end+1,:) = {"kappa2023", datetime(2023,1,1), datetime(2023,10,1), 1, 1, Inf};
 disp(kappaInputs) %[output:62dddbbd]
@@ -75,8 +75,8 @@ eaResults = rstar("HLW2023", eaOptions).estimate(eaData);
 %%
 %[text] #### Plotting the results
 US = timetable(hlwResults.stage3.rstarFiltered, hlwResults.stage3.trendFiltered, hlwResults.stage3.outputGapFiltered, RowTimes=hlwDates, VariableNames=["Natural Rate of Interest", "Trend Growth", "Output Gap"]);
-CA = timetable(caResults.stage3.rstarFiltered, caResults.stage3.trendFiltered, caResults.stage3.outputGapFiltered, RowTimes=caData.date(5:end), VariableNames=["Natural Rate of Interest", "Trend Growth", "Output Gap"]);
-EA = timetable(eaResults.stage3.rstarFiltered, eaResults.stage3.trendFiltered, eaResults.stage3.outputGapFiltered, RowTimes=eaData.date(5:end), VariableNames=["Natural Rate of Interest", "Trend Growth", "Output Gap"]);
+CA = timetable(caResults.stage3.rstarFiltered, caResults.stage3.trendFiltered, caResults.stage3.outputGapFiltered, RowTimes=caData.Properties.RowTimes(5:end), VariableNames=["Natural Rate of Interest", "Trend Growth", "Output Gap"]);
+EA = timetable(eaResults.stage3.rstarFiltered, eaResults.stage3.trendFiltered, eaResults.stage3.outputGapFiltered, RowTimes=eaData.Properties.RowTimes(5:end), VariableNames=["Natural Rate of Interest", "Trend Growth", "Output Gap"]);
 hold off
 ax = stackedplot(US, CA, EA, LegendLabels=["United States", "Canada", "Euro Area"], LineWidth = 2); %[output:428c461e]
 grid on

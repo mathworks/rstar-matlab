@@ -13,7 +13,7 @@ The toolbox is an independent MATLAB&reg; implementation. Current and real-time
 published inputs and estimates are provided by the
 [Federal Reserve Bank of New York](https://www.newyorkfed.org/research/policy/rstar).
 
-Rstar turns the multi-stage LW and HLW estimation procedure into a tested, reusable MATLAB workflow: supply a quarterly table, choose a published specification, and obtain filtered estimates and diagnostics. It is useful when you need to reproduce a vintage, update the estimates with new data, or apply the models consistently without maintaining a bespoke collection of estimation scripts.
+Rstar turns the multi-stage LW and HLW estimation procedure into a tested, reusable MATLAB workflow: supply a quarterly timetable, choose a published specification, and obtain filtered estimates and diagnostics. It is useful when you need to reproduce a vintage, update the estimates with new data, or apply the models consistently without maintaining a bespoke collection of estimation scripts.
 
 ## Requirements
 
@@ -55,7 +55,8 @@ To replicate the current U.S. natural-rate estimate from the COVID-adjusted Hols
 
 ```matlab
 url = "https://www.newyorkfed.org/medialibrary/media/research/economists/williams/data/Holston_Laubach_Williams_current_estimates.xlsx";
-data = readtable(url, Sheet="US input data", VariableNamingRule="preserve");
+data = readtimetable(url, Sheet="US input data", RowTimes="date", ...
+    VariableNamingRule="preserve");
 ```
 
 Create and estimate a HLW2023 model
@@ -67,7 +68,7 @@ results = rstar("HLW2023").estimate(data);
 and plot the results
 
 ```matlab
-dates = data.date(5:end);
+dates = data.Properties.RowTimes(5:end);
 
 f = figure(Color="white",WindowStyle="normal");
 ax = axes(f);

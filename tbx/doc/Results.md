@@ -4,7 +4,7 @@
 
 `result.series` is the final-stage table. Each `result.stageN.series` is aligned
 to that stage's estimation sample. `Date` comes from the supplied quarterly
-input, or is `NaT` for undated original-model input. `VariableUnits` records:
+timetable row times. `VariableUnits` records:
 
 | Fields | Units |
 | --- | --- |
@@ -34,17 +34,16 @@ the consistent plotting/joining interface. Legacy `xi0`/`Cov0` and
 
 ## Samples and identification
 
-COVID models require sorted, complete calendar-quarter starts and at least
-nine estimation quarters, plus eight presample quarters for LW or four for HLW.
-Requested bounds remain in `model.Options`; effective bounds are in
+All models require a timetable with sorted, complete calendar-quarter starts.
+COVID models also require at least nine estimation quarters, plus eight
+presample quarters for LW or four for HLW. Requested bounds remain in
+`model.Options`; effective bounds are in
 `model.EstimationOptions` and `result.options`. Automatic bounds resolve anew.
 Measurement columns must be finite, real and numeric.
 
-LW's trend knots stay at 1973Q4 and 1995Q2 when dates are supplied. Only knots
-strictly inside the trend sample enter initialization. Undated original-LW
-input retains the reference alignment (gap sample beginning 1960Q1); supply
-dates for shifted samples. This timing policy does not establish scientific
-validity for every short or shifted research sample.
+LW's trend knots stay at 1973Q4 and 1995Q2. Only knots strictly inside the
+trend sample enter initialization. This timing policy does not establish
+scientific validity for every short or shifted research sample.
 
 Kappa intervals are inclusive and nonoverlapping, with unique names and
 positive, ordered bounds. Entirely inactive kappas are not appended. If all

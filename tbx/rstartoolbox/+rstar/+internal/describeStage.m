@@ -6,7 +6,7 @@ function stage = describeStage(stage,data,modelName,stageNumber)
 
 arguments
     stage (1,1) struct
-    data table
+    data timetable
     modelName (1,1) string {mustBeMember(modelName,["LW","LW2023","HLW","HLW2023"])}
     stageNumber (1,1) double {mustBeMember(stageNumber,[1,2,3])}
 end
@@ -24,12 +24,7 @@ presample = 4+4*isLW;
 if periods ~= height(data)-presample || size(states.smoothed,1)~=periods
     error("rstar:results:InvalidStageLength","State arrays do not match the estimation sample.");
 end
-names = string(data.Properties.VariableNames);
-dateName = names(ismember(lower(names),["date","time"]));
-dates = NaT(periods,1);
-if isscalar(dateName)
-    dates = data.(dateName)(presample+1:end);
-end
+dates = data.Properties.RowTimes(presample+1:end);
 stage.dates = dates;
 stage.stateEstimates = states;
 stateNames = ["potential","potentialLag1","potentialLag2"];

@@ -24,7 +24,8 @@ classdef LWInitializationTest < matlab.unittest.TestCase
             testCase.Stage3Fixture = jsondecode(fileread(fullfile(folder,"lw-stage3-covariance-2019q2.json")));
             testCase.Observations = readmatrix(fullfile(folder,"lw-stage3-2019q2-observations.csv"));
             testCase.Regressors = readmatrix(fullfile(folder,"lw-stage3-2019q2-regressors.csv"));
-            data = readtable(fullfile(folder,"lw-stage3-2019q2-input.csv"),VariableNamingRule="preserve");
+            data = readtimetable(fullfile(folder,"lw-stage3-2019q2-input.csv"), ...
+                RowTimes="date", VariableNamingRule="preserve");
             options = rstarOptions("LW",Verbose=false, ...
                 OptimizationOptions=rstar.utils.maximumLikelihoodOptions(UseParallel=false));
             testCase.FullResult = rstar("LW",options).estimate(data);

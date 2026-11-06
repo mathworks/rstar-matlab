@@ -4,7 +4,7 @@ classdef NumericalSafeguardsTest < matlab.unittest.TestCase
         function testLwTrendKnotsStayAtHistoricalQuarters(testCase)
             dates = datetime(1959,1,1)+calquarters((0:199)');
             y = 5+.01*(1:200)'+.02*sin((1:200)');
-            data = table(dates,y,VariableNames=["Date","gdp.log"]);
+            data = timetable(y,RowTimes=dates,VariableNames="gdp.log");
             [~,~,knots] = rstar.internal.lwInitialTrend(y,data);
             testCase.verifyEqual(knots,[56,142]);
             [~,~,shifted] = rstar.internal.lwInitialTrend(y(21:end),data(21:end,:));
@@ -69,8 +69,9 @@ classdef NumericalSafeguardsTest < matlab.unittest.TestCase
         end
         function testInactivePhiIsFixedOnlyInResolvedOptions(testCase)
             count = 24;
-            data = table(datetime(2000,1,1)+calquarters((0:count-1)'),zeros(count,1), ...
-                VariableNames=["date","covid.ind"]);
+            data = timetable(zeros(count,1), ...
+                RowTimes=datetime(2000,1,1)+calquarters((0:count-1)'), ...
+                VariableNames="covid.ind");
             requested = rstar.LW2023Options();
             [~,effective] = rstar.utils.prepareQuarterlyData(data,requested,8);
             testCase.verifyTrue(requested.EstimatePhi);

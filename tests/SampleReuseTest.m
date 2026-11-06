@@ -23,25 +23,25 @@ classdef SampleReuseTest < matlab.unittest.TestCase
             second = model.estimate(data);
             testCase.verifyTrue(isnat(model.Options.SampleStart));
             testCase.verifyTrue(isnat(model.Options.SampleEnd));
-            testCase.verifyEqual(first.options.SampleEnd, data.date(24));
-            testCase.verifyEqual(second.options.SampleEnd, data.date(28));
-            testCase.verifyEqual(model.EstimationOptions.SampleEnd, data.date(28));
+            testCase.verifyEqual(first.options.SampleEnd, data.Properties.RowTimes(24));
+            testCase.verifyEqual(second.options.SampleEnd, data.Properties.RowTimes(28));
+            testCase.verifyEqual(model.EstimationOptions.SampleEnd, data.Properties.RowTimes(28));
             for stageName = ["stage1", "stage2", "stage3"]
-                testCase.verifyEqual(second.(stageName).options.SampleEnd, data.date(28));
+                testCase.verifyEqual(second.(stageName).options.SampleEnd, data.Properties.RowTimes(28));
                 testCase.verifyEqual(second.(stageName).rows, 28);
             end
         end
         function testExplicitBoundsStayFixed(testCase, modelName)
             data = quarterlyData(28);
             options = rstarOptions(modelName, Verbose=false, ...
-                SampleStart=data.date(9), SampleEnd=data.date(24));
+                SampleStart=data.Properties.RowTimes(9), SampleEnd=data.Properties.RowTimes(24));
             model = workflowModel(modelName, options);
             first = model.estimate(data(1:24,:));
             second = model.estimate(data);
             testCase.verifyEqual(second.options.SampleStart, first.options.SampleStart);
             testCase.verifyEqual(second.options.SampleEnd, first.options.SampleEnd);
             testCase.verifyEqual(second.stage1.rows, first.stage1.rows);
-            testCase.verifyEqual(model.Options.SampleEnd, data.date(24));
+            testCase.verifyEqual(model.Options.SampleEnd, data.Properties.RowTimes(24));
         end
         function testAutomaticStartReResolvesWithEarlierData(testCase, modelName)
             data = quarterlyData(32);
@@ -55,12 +55,12 @@ classdef SampleReuseTest < matlab.unittest.TestCase
             data = quarterlyData(28);
             model = workflowModel(modelName, rstarOptions(modelName,Verbose=false));
             first = model.estimate(data);
-            model.Options.SampleStart = data.date(9);
-            model.Options.SampleEnd = data.date(24);
+            model.Options.SampleStart = data.Properties.RowTimes(9);
+            model.Options.SampleEnd = data.Properties.RowTimes(24);
             second = model.estimate(data);
-            testCase.verifyEqual(second.options.SampleStart, data.date(9));
-            testCase.verifyEqual(second.options.SampleEnd, data.date(24));
-            testCase.verifyEqual(first.options.SampleEnd, data.date(end));
+            testCase.verifyEqual(second.options.SampleStart, data.Properties.RowTimes(9));
+            testCase.verifyEqual(second.options.SampleEnd, data.Properties.RowTimes(24));
+            testCase.verifyEqual(first.options.SampleEnd, data.Properties.RowTimes(end));
         end
     end
 end
@@ -72,9 +72,9 @@ else
 end
 end
 function data = quarterlyData(count)
-data = table(datetime(2018,1,1)+calquarters((0:count-1)'), ...
-    zeros(count,1), zeros(count,1), zeros(count,1), zeros(count,1), ...
+data = timetable(zeros(count,1), zeros(count,1), zeros(count,1), zeros(count,1), ...
     zeros(count,1), zeros(count,1), zeros(count,1), ...
-    VariableNames=["date","gdp.log","inflation","inflation.expectations", ...
+    RowTimes=datetime(2018,1,1)+calquarters((0:count-1)'), ...
+    VariableNames=["gdp.log","inflation","inflation.expectations", ...
     "interest","covid.ind","oil.price.inflation","import.price.inflation"]);
 end

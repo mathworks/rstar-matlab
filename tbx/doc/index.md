@@ -24,14 +24,15 @@ non-convergence warning that can occur for the latest vintage.
 
 ```matlab
 hlwUrl = "https://www.newyorkfed.org/medialibrary/media/research/economists/williams/data/Holston_Laubach_Williams_current_estimates.xlsx";
-hlwData = readtable(hlwUrl, Sheet="US input data", VariableNamingRule="preserve");
+hlwData = readtimetable(hlwUrl, Sheet="US input data", RowTimes="date", ...
+    VariableNamingRule="preserve");
 
 optimizer = rstar.utils.maximumLikelihoodOptions( MaxIterations=20000, MaxFunctionEvaluations=50000);
 hlwOptions = rstarOptions("HLW2023", OptimizationOptions=optimizer);
 mdl = rstar("HLW2023", hlwOptions);
 hlwResults = mdl.estimate(hlwData);
 
-hlwDates = hlwData.date(5:end);
+hlwDates = hlwData.Properties.RowTimes(5:end);
 figure(Color="white",WindowStyle="normal")
 hold on
 plot(hlwDates, hlwResults.stage3.rstarFiltered, LineWidth=2, DisplayName="Natural rate")
@@ -48,8 +49,10 @@ legend(Location="southwest")
 
 We can then add different countries to the mix
 ```matlab
-caData = readtable(hlwUrl, Sheet="CA input data", VariableNamingRule="preserve");
-eaData = readtable(hlwUrl, Sheet="EA input data", VariableNamingRule="preserve");
+caData = readtimetable(hlwUrl, Sheet="CA input data", RowTimes="date", ...
+    VariableNamingRule="preserve");
+eaData = readtimetable(hlwUrl, Sheet="EA input data", RowTimes="date", ...
+    VariableNamingRule="preserve");
 
 mdl.Verbose = false;
 caResults = mdl.estimate(caData);
@@ -65,10 +68,10 @@ US = timetable(hlwResults.stage3.rstarFiltered, ...
  hlwResults.stage3.trendFiltered, hlwResults.stage3.outputGapFiltered, RowTimes = hlwDates, VariableNames = ["Natural Rate of Interest", "Trend Growth", "Output Gap"]);
 
 CA = timetable(caResults.stage3.rstarFiltered, ...
- caResults.stage3.trendFiltered, caResults.stage3.outputGapFiltered, RowTimes = caData.date(5:end), VariableNames = ["Natural Rate of Interest", "Trend Growth", "Output Gap"]);
+ caResults.stage3.trendFiltered, caResults.stage3.outputGapFiltered, RowTimes = caData.Properties.RowTimes(5:end), VariableNames = ["Natural Rate of Interest", "Trend Growth", "Output Gap"]);
 
 EA = timetable(eaResults.stage3.rstarFiltered, ...
- eaResults.stage3.trendFiltered, eaResults.stage3.outputGapFiltered, RowTimes = eaData.date(5:end), VariableNames = ["Natural Rate of Interest", "Trend Growth", "Output Gap"]);
+ eaResults.stage3.trendFiltered, eaResults.stage3.outputGapFiltered, RowTimes = eaData.Properties.RowTimes(5:end), VariableNames = ["Natural Rate of Interest", "Trend Growth", "Output Gap"]);
 
 figure(Color="white",WindowStyle="normal")
 ax = stackedplot(US, CA, EA, LegendLabels = ["United States", "Canada", "Euro Area"])

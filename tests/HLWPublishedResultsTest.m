@@ -13,7 +13,7 @@ classdef HLWPublishedResultsTest < matlab.unittest.TestCase
     methods (TestClassSetup)
         function estimatePublishedVintage(testCase)
             files = setupPublishedData;
-            testCase.Input = readtable(files.HLW, Sheet="US input data", ...
+            testCase.Input = readtimetable(files.HLW, Sheet="US input data", RowTimes="date", ...
                 VariableNamingRule="preserve", TextType="string");
             testCase.PublishedData = readtable(files.HLW, Sheet="HLW Estimates", ...
                 VariableNamingRule="preserve", TextType="string");
@@ -73,7 +73,7 @@ classdef HLWPublishedResultsTest < matlab.unittest.TestCase
             expectedTheta = [publishedParameters(4:8); publishedParameters(16:18); ...
                 publishedParameters(10); publishedParameters(9); publishedParameters(11:13)];
             actualTheta = testCase.Result.stage3.theta(1:13);
-            testCase.verifyEqual(testCase.Input.date(5:end), testCase.PublishedData.Var1);
+            testCase.verifyEqual(testCase.Input.Properties.RowTimes(5:end), testCase.PublishedData.Var1);
             testCase.verifyEqual(actual, expected, AbsTol=5e-4);
             testCase.verifyEqual(testCase.Result.lambdaG, publishedParameters(1), AbsTol=5e-4);
             testCase.verifyEqual(testCase.Result.lambdaZ, publishedParameters(2), AbsTol=5e-4);

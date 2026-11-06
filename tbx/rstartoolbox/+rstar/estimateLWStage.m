@@ -8,7 +8,7 @@ function stage = estimateLWStage(data, options, usesCovidAdjustments, stageNumbe
 %   Copyright 2026 The MathWorks, Inc.
 
 arguments
-    data table
+    data timetable
     options (1, 1) rstar.Options
     usesCovidAdjustments (1, 1) logical
     stageNumber (1, 1) double {mustBeInteger, mustBeGreaterThanOrEqual(stageNumber, 1), mustBeLessThanOrEqual(stageNumber, 3)}

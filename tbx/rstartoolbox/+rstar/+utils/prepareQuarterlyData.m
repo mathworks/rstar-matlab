@@ -3,46 +3,20 @@ function [data, options] = prepareQuarterlyData(data, options, numberOfPresample
 %
 %   [data, options] = rstar.utils.prepareQuarterlyData(data, options, ...
 %   numberOfPresampleQuarters)
-%   accepts a table
-%   with one datetime variable named date, Date, time, or Time, or a
-%   timetable whose row times are the observation dates. It returns the
-%   selected sample as a table with the canonical variable name date. If
+%   accepts a timetable whose row times are the observation dates. It returns
+%   the selected timetable. If
 %   SampleStart or SampleEnd is NaT, the returned options set it to the
 %   earliest estimable and final available quarters, respectively.
 
 %   Copyright 2026 The MathWorks, Inc.
 
 arguments
-    data tabular
+    data timetable
     options (1,1) rstar.CovidAdjustedOptions
     numberOfPresampleQuarters (1,1) double {mustBeInteger, mustBeNonnegative}
 end
 
-if istimetable(data)
-    date = data.Properties.RowTimes;
-    data = timetable2table(data, ConvertRowTimes=true);
-    data.Properties.VariableNames{1} = 'date';    
-else
-    variableNames = string(data.Properties.VariableNames);
-    dateIndex = find(ismember(lower(variableNames), ["date", "time"]));
-    if isempty(dateIndex)
-        error("rstar:utils:prepareQuarterlyData:MissingDate", ...
-            "Input data must contain one datetime variable named date, Date, time, or Time.");
-    end
-    if numel(dateIndex) > 1
-        error("rstar:utils:prepareQuarterlyData:AmbiguousDate", ...
-            "Input data must contain only one case-insensitive date or time variable.");
-    end
-    dateName = variableNames(dateIndex);
-    date = data.(dateName);
-    if ~isdatetime(date)
-        error("rstar:utils:prepareQuarterlyData:InvalidDateType", ...
-            "The date or time variable must have datetime values.");
-    end
-    if dateName ~= "date"
-        data = renamevars(data, dateName, "date");
-    end
-end
+date = data.Properties.RowTimes;
 
 if any(ismissing(date))
     error("rstar:utils:prepareQuarterlyData:MissingDateValue", ...
@@ -65,20 +39,21 @@ if any(date ~= dateshift(date,"start","quarter")) || ...
         "Input dates and explicit bounds must identify calendar-quarter starts.");
 end
 if isnat(sampleStart)
-    sampleStart = data.date(1) + calquarters(numberOfPresampleQuarters);
+    sampleStart = date(1) + calquarters(numberOfPresampleQuarters);
     options.SampleStart = sampleStart;
 end
 if isnat(options.SampleEnd)
-    options.SampleEnd = data.date(end);
+    options.SampleEnd = date(end);
 end
 
 firstDate = sampleStart - calquarters(numberOfPresampleQuarters);
-keep = isbetween(data.date, firstDate, options.SampleEnd);
+keep = isbetween(date, firstDate, options.SampleEnd);
 data = data(keep,:);
 
 minimumObservations = numberOfPresampleQuarters + 9;
 sampleStartIndex = numberOfPresampleQuarters + 1;
-if height(data) < minimumObservations || data.date(sampleStartIndex) ~= sampleStart
+if height(data) < minimumObservations || ...
+        data.Properties.RowTimes(sampleStartIndex) ~= sampleStart
     error("rstar:utils:prepareQuarterlyData:MissingPresample", ...
         "Data must include the required quarterly presample before SampleStart.");
 end

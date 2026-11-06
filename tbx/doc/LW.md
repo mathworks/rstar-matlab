@@ -4,7 +4,7 @@
 
 ## Input data
 
-Pass a table containing these variables:
+Pass a timetable containing these variables:
 
 * `gdp.log`
 * `inflation`
@@ -25,11 +25,12 @@ data vintage can still revise observations before that endpoint.
 
 ```matlab
 dataUrl = "https://www.newyorkfed.org/medialibrary/media/research/economists/williams/data/Laubach_Williams_current_estimates.xlsx";
-data = readtable(dataUrl, Sheet="input data", VariableNamingRule="preserve");
-data = data(data.Date<=datetime(2019,4,1),:);
+data = readtimetable(dataUrl, Sheet="input data", RowTimes="Date", ...
+    VariableNamingRule="preserve");
+data = data(data.Properties.RowTimes<=datetime(2019,4,1),:);
 
 results = rstar("LW", rstarOptions("LW")).estimate(data);
-dates = data.Date(9:end);
+dates = data.Properties.RowTimes(9:end);
 
 figure(Color="white",WindowStyle="normal")
 hold on

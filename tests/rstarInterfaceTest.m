@@ -84,11 +84,11 @@ classdef rstarInterfaceTest < matlab.unittest.TestCase
         function testModelsValidateRequiredInputVariables(testCase, modelName)
             model = rstar(modelName);
             identifier = "rstar:" + modelName + "Model:MissingVariables";
-            testCase.verifyError(@() model.estimate(table()), identifier);
+            testCase.verifyError(@() model.estimate(timetable()), identifier);
 
             data = modelData(modelName);
             variableNames = string(data.Properties.VariableNames);
-            for variableName = variableNames(variableNames ~= "date")
+            for variableName = variableNames
                 incomplete = removevars(data, variableName);
                 testCase.verifyError(@() model.estimate(incomplete), identifier);
             end
@@ -101,7 +101,7 @@ classdef rstarInterfaceTest < matlab.unittest.TestCase
                 complex(ones(24, 1), ones(24, 1)), ...
                 repmat("invalid", 24, 1), ones(24, 2)};
             variableNames = string(data.Properties.VariableNames);
-            for variableName = variableNames(variableNames ~= "date")
+            for variableName = variableNames
                 for index = 1:numel(invalidValues)
                     invalid = data;
                     invalid.(variableName) = invalidValues{index};
@@ -114,42 +114,36 @@ classdef rstarInterfaceTest < matlab.unittest.TestCase
         function testModelsRejectInvalidDates(testCase, modelName)
             model = rstar(modelName);
             data = modelData(modelName);
-            missingDates = data.date;
+            dates = data.Properties.RowTimes;
+            missingDates = dates;
             missingDates(5) = NaT;
-            duplicateDates = data.date;
+            duplicateDates = dates;
             duplicateDates(5) = duplicateDates(4);
-            skippedDates = data.date;
+            skippedDates = dates;
             skippedDates(5:end) = skippedDates(5:end) + calquarters(1);
-            invalidDates = {(1:24)', missingDates, flipud(data.date), ...
-                duplicateDates, skippedDates, data.date + caldays(1)};
+            invalidDates = {missingDates, flipud(dates), duplicateDates, ...
+                skippedDates, dates + caldays(1)};
             for index = 1:numel(invalidDates)
                 invalid = data;
-                invalid.date = invalidDates{index};
+                invalid.Properties.RowTimes = invalidDates{index};
                 testCase.verifyError(@() model.estimate(invalid), ...
                     "rstar:Model:InvalidDates");
-                if isdatetime(invalid.date)
-                    invalid = table2timetable(invalid, RowTimes="date");
-                    testCase.verifyError(@() model.estimate(invalid), ...
-                        "rstar:Model:InvalidDates");
-                end
             end
-            data.Time = data.date;
-            testCase.verifyError(@() model.estimate(data), ...
-                "rstar:Model:AmbiguousDate");
         end
 
-        function testWorkflowAcceptsTableAndTimetableDates(testCase)
+        function testWorkflowAcceptsTimetable(testCase)
             data = modelData("HLW");
-            for dateName = ["date", "Date", "time", "Time"]
-                model = WorkflowTestModel();
-                result = model.estimate(renamevars(data, "date", dateName));
-                testCase.verifyEqual(result.model, "HLW");
-                testCase.verifyTrue(model.IsEstimated);
-            end
             model = WorkflowTestModel();
-            result = model.estimate(table2timetable(data, RowTimes="date"));
+            result = model.estimate(data);
             testCase.verifyEqual(result.model, "HLW");
-            testCase.verifyEqual(model.Data.Properties.RowTimes, data.date);
+            testCase.verifyEqual(model.Data.Properties.RowTimes, data.Properties.RowTimes);
+        end
+
+        function testModelsRejectTables(testCase, modelName)
+            model = rstar(modelName);
+
+            testCase.verifyError(@() model.estimate(table()), ...
+                "MATLAB:validation:UnableToConvert");
         end
 
         function testLWRetainsPresampleValidation(testCase)
@@ -166,8 +160,8 @@ function data = modelData(modelName)
 
 dates = datetime(2000, 1, 1) + calquarters((0:23)');
 values = (1:24)';
-data = table(dates, values, values, values, values, ...
-    VariableNames=["date", "gdp.log", "inflation", "inflation.expectations", "interest"]);
+data = timetable(values, values, values, values, RowTimes=dates, ...
+    VariableNames=["gdp.log", "inflation", "inflation.expectations", "interest"]);
 if startsWith(modelName, "LW")
     data.("oil.price.inflation") = values;
     data.("import.price.inflation") = values;
