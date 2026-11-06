@@ -42,7 +42,7 @@ codegen/
 tbx/doc/*.html
 tbx/doc/*.xml
 tbx/doc/resources/
-tbx/rstar/Contents.m
+tbx/rstartoolbox/Contents.m
 
 public/
 

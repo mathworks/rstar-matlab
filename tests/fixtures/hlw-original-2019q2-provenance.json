@@ -1,86 +1,11 @@
 {
-  "model": "HLW",
-  "country": "US",
-  "R_version": "R version 4.4.3 (2025-02-28)",
-  "input": "/replication/data/Holston_Laubach_Williams_current_estimates.xlsx",
-  "input_sha256": "120f1587a5501d9623f00fb65e492df714b303559806e60f728bc3e575b5aa46",
-  "reference_archive": "HLW_Code.zip",
-  "launcher_sha256": "bbe65e9718c95b514309673cd227ba9030be8e85b5b48b97ef958a7cb129ab53",
-  "package_versions": {
-    "tis": "1.39",
-    "mFilter": "0.1.8",
-    "nloptr": "2.2.1",
-    "openxlsx": "4.2.9",
-    "jsonlite": "2.0.0"
+  "reference": {
+    "model": "HLW",
+    "country": "US",
+    "sampleStart": "1961Q1",
+    "sampleEnd": "2019Q2",
+    "standardErrors": false
   },
-  "reference_archive_sha256": "f2c5f2d58be9079f3230e0158611b131b27a168f851798f90c182ee3d2443186",
-  "source_files_unchanged": true,
-  "started_utc": "2026-11-05 10:29:19 UTC",
-  "status": "complete",
-  "sample_start": "1961Q1",
-  "sample_end": "2019Q2",
-  "presample_quarters": 4,
-  "standard_errors": false,
-  "use_kappa": false,
-  "fixed_phi": null,
-  "seed": 1,
-  "niter": 5000,
-  "point_estimation_matches_MATLAB_standard_error_setting": true,
-  "source_file_sha256": {
-    "kalman.log.likelihood.R": "77e9540df69a3d34852267b78dcc071572c8c85106f5f21265143f124dd30798",
-    "kalman.states.R": "3e5e4d1361f52a6a0c5792ed683fa2f7ca145a236f5bee3cfd88bc45923824bf",
-    "median.unbiased.estimator.stage1.R": "d7485e791b02f82ff2135f699c205c46f1d66694eb888e80fcab2c6cf6f74fc8",
-    "median.unbiased.estimator.stage2.R": "4ab7d6039f44f3913fbce663c6f490d561dedada4d3dd870f8a7fd9754687088",
-    "utilities.R": "9111384e8d26371e9c3df450bad6406d7427d468be2ef2a147a078ccc05ab013",
-    "unpack.parameters.stage1.R": "58da5ec8e7233de4f08b137962f19deca2877db368b0877f7d45fc3ffae3d433",
-    "unpack.parameters.stage2.R": "74356e6e34c8c541335b816c51653855528cdba10dd110e8035b670657224abd",
-    "unpack.parameters.stage3.R": "d1b8168b1d299616a7d66d148c4da50bf6af83f55c692984280d38a88c0bcd11",
-    "kalman.states.wrapper.R": "1b6cc09dbd322cccf145f42fc9976f412035ad50767a6e063c3f5c23ffaf3fb7",
-    "log.likelihood.wrapper.R": "4f8e952b280806aa3132bb9623bf7b5dabbf078209c9c47287597eefb921372c",
-    "calculate.covariance.R": "14d8b195b9f3815d4cf58463ce7bc00958c0abac4523fe2f52b8daf244d89c41",
-    "rstar.stage1.R": "df09bba52caef9cd95ef956eae16548c466e1db3edfef3ad0827b05f828faecc",
-    "rstar.stage2.R": "e5c6154494575d103032a0e6e22ea054df55d742b36d34e8c4b644fc4cf3a13d",
-    "rstar.stage3.R": "b83291d19e930f0b87023bbb9f3d2fd91d8759449a8725327dfefed60ed1a99f",
-    "kalman.standard.errors.R": "3cbda61aaef038a26d15c2f565d6f38857083f7eab8c5bb3cfb6c82478e31e9a",
-    "format.output.R": "fcb6dcc182b84d65a9a66f239fd627d348a3af7467852d15eea7b8da07500973",
-    "run.hlw.estimation.R": "fd805e89111dc6a9ff915e912f82b4d31c182fe3224a959de96236d9a013798f"
-  },
-  "instrumentation": "Forwarding optimizer audit and parameter-map snapshots; no objective changes unless maxeval is explicitly supplied.",
-  "export_notes": [],
-  "elapsed_seconds": 74.3292300701141,
-  "fixture_files_sha256": {
-    "hlw-original-2019q2-input.csv": "50ae9552f066a40cd5743e1258f2e31bb7cb81ff4075e5f8752060356e7ac0a1",
-    "hlw-original-2019q2-likelihoods.csv": "0db4dc7d0a8c9b18f89e5d2e25e0a1e09cc8275835b67a8e990c3072d0941050",
-    "hlw-original-2019q2-signal-ratios.csv": "b4eafd885c142b4b4ed500c4ac8aa66c3b110ad6d2a9c8188e0e4ab2a99183c2",
-    "hlw-original-2019q2-stage1-filtered-states.csv": "b555c6f8f54aeeeb067cf17b07174c63c87e588ebb803dd40239aa01b01514b2",
-    "hlw-original-2019q2-stage1-parameters.csv": "4ff57c9022665c647e509006302017f8b1cc43ee9b1980ab1ae4f760f3506064",
-    "hlw-original-2019q2-stage1-series.csv": "0bb9013a9bf3627d7a6333c4ae5f30ddb5fef3c319ee5e304cc79a38d560bf39",
-    "hlw-original-2019q2-stage1-smoothed-states.csv": "b7a6aadc5456a929f7c403171c16e95111c2d00c6adc325c2ddecc23fd2eec53",
-    "hlw-original-2019q2-stage2-filtered-states.csv": "f80f3e4a3d08188e8b63759feffa42ae4ddbd1c8ab788f3d327bdac5da8278bc",
-    "hlw-original-2019q2-stage2-parameters.csv": "b4aa768c492d8454c60d29ccac80d12cb1601fd6d9b59f822ed4852d299b0c17",
-    "hlw-original-2019q2-stage2-series.csv": "cbfd7851fdf00784e327a209a9204a710b49231340df859a1563d280f641d5d1",
-    "hlw-original-2019q2-stage2-smoothed-states.csv": "a762761fd2a80a101f33a24b4e5b5364ebf7b4622f122d2b1e2fc8e3ea8ff2bc",
-    "hlw-original-2019q2-stage3-filtered-states.csv": "94bf460085ab78a21563ae1b1e2053b22f81a35f225e040699cfdbf6f2bec115",
-    "hlw-original-2019q2-stage3-parameters.csv": "85b21f93b6000c0fef3e77d4154022a45c4ba3d25151feeaebac41b6a8fa1bd7",
-    "hlw-original-2019q2-stage3-series.csv": "e0b397dee145a5fc2d46db78192a32d260d6b879b5d534463cb9b0cba907c384",
-    "hlw-original-2019q2-stage3-smoothed-states.csv": "b8f643abf416e6c1dbda20dd38a8c7e454988bab052bcb19f53b9e45d15bab4c"
-  },
-  "comparison_note": "Same numeric inputs; separate optimizers and preliminary covariance fits. No R parameters or moments supplied to MATLAB.",
-  "matlab_verification_release": "2026b",
-  "matlab_exit_flags": [
-    [
-      2,
-      2
-    ],
-    [
-      2,
-      2
-    ],
-    [
-      2,
-      2
-    ]
-  ],
   "tolerances": {
     "parameters": 0.0005,
     "states": 0.0005,
@@ -88,14 +13,5 @@
     "potential_log_gdp": 0.000005,
     "log_likelihood": 0.0001,
     "signal_ratios": 0.000001
-  },
-  "tolerance_note": "Numerical regression acceptance, not economic uncertainty: 0.0005 in physical state/percentage-point units, scaled by 1/100 for log-GDP potential. Independent optimizer and preliminary-covariance fits are not expected to be bit-for-bit identical; scale-sign symmetry is aligned only for parameter comparisons.",
-  "R_statuses": [
-    3,
-    4,
-    3,
-    4,
-    3,
-    3
-  ]
+  }
 }

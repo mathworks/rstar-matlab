@@ -1,16 +1,4 @@
 {
-  "provenance": {
-    "model": "LW",
-    "sampleStart": "1961Q1",
-    "sampleEnd": "2019Q2",
-    "run": "LW-US-strict-2019Q2-verified",
-    "inputSha256": "a304c0a8f2ce4f5b788d4470a0c786a0708a5ddf0ba5efe3a8a32faaa48363a0",
-    "archiveSha256": "2322f5f7b18f7acbae7d2ebe80da36463eb636a96cc26bceaacdeaa88848aa7c",
-    "sourceFile": "LW_replication/unpack.parameters.stage2.R",
-    "sourceFileSha256": "0d5c7898307e36476e051f2d33482e2dbb5cca646f38eb6ff885dc31e4e7f548",
-    "originalMatrix": "Transpose of the saved R stage2-map/H.csv",
-    "covidMatrix": "Pre-fix LW2023 observation matrix at the same first thirteen coefficients; not an LW2023 fitted-parameter fixture."
-  },
   "parameters": [
     1.6280074974990450531,
     -0.6763540406833974394,

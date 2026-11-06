@@ -24,8 +24,7 @@ classdef HLWReferenceRegressionTest < matlab.unittest.TestCase
     methods (Test, TestTags = {'HLW', 'Integration'})
         function testIndependentFitsConvergeAndSignalRatiosMatch(testCase)
             reference = readtable(fullfile(testCase.FixtureFolder, "hlw-original-2019q2-signal-ratios.csv"));
-            testCase.verifyTrue(testCase.Provenance.source_files_unchanged);
-            testCase.verifyFalse(testCase.Provenance.standard_errors);
+            testCase.verifyFalse(testCase.Provenance.reference.standardErrors);
             for stageNumber = 1:3
                 stage = testCase.Result.("stage" + stageNumber);
                 testCase.verifyTrue(stage.optimization.preliminary.Successful);

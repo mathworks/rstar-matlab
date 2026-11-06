@@ -1,6 +1,6 @@
-%[text] # Getting Started with Rstar in MATLAB
+%[text] # Getting Started with Rstar in MATLAB&reg;
 %[text] Estimate the natural rate of interest with the current Laubach-Williams and Holston-Laubach-Williams data published by the Federal Reserve Bank of New York.
-%[text] The companion [FRED input-recreation script](RecreateHLW2023USInputFromFRED.m) rebuilds the U.S. core HLW2023 inputs.
+%[text] The companion [FRED&reg; input-recreation script](RecreateHLW2023USInputFromFRED.m) rebuilds the U.S. core HLW2023 inputs.
 %[text] Point estimates are model- and vintage-dependent, not uncertainty intervals or necessarily historical real-time estimates. Use each result's aligned `series` table.
 %[text] Copyright 2026 The MathWorks, Inc.
 %[text:tableOfContents]{"heading":"Table of Contents"}

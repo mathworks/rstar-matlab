@@ -1,9 +1,4 @@
 {
-    "provenance":  {
-                       "run":  "LW-US-strict-2019Q2-verified",
-                       "inputSha256":  "a304c0a8f2ce4f5b788d4470a0c786a0708a5ddf0ba5efe3a8a32faaa48363a0",
-                       "archiveSha256":  "2322f5f7b18f7acbae7d2ebe80da36463eb636a96cc26bceaacdeaa88848aa7c"
-                   },
     "stages":  [
                    {
                        "parameters":  [
@@ -117,8 +112,7 @@
                                      [
                                          0
                                      ]
-                                 ],
-                       "sourceFileSha256":  "3653e17bdc23197e5b70b0f817b096f4fcfd1b00c48041e9a3091875c27083db"
+                                 ]
                    },
                    {
                        "parameters":  [
@@ -271,8 +265,7 @@
                                      [
                                          0
                                      ]
-                                 ],
-                       "sourceFileSha256":  "0d5c7898307e36476e051f2d33482e2dbb5cca646f38eb6ff885dc31e4e7f548"
+                                 ]
                    }
                ],
     "stage3FallbackMean":  [

@@ -1,9 +1,9 @@
 # Rstar: Natural Rate of Interest Estimation in MATLAB
 
-[![Rstar CI](https://github.com/ebenetce/RstarMatlab/actions/workflows/test.yml/badge.svg)](https://ebenetce.github.io/RstarMatlab/results.html)
-[![coverage](https://img.shields.io/badge/dynamic/xml?url=https://ebenetce.github.io/RstarMatlab/coverage.xml&query=round%28//coverage/@line-rate%2A100%29&suffix=%25&label=coverage)](https://ebenetce.github.io/RstarMatlab/coverage.html)
+[![Rstar CI](https://github.com/mathworks/RstarMatlab/actions/workflows/test.yml/badge.svg)](https://mathworks.github.io/RstarMatlab/results.html)
+[![coverage](https://img.shields.io/badge/dynamic/xml?url=https://mathworks.github.io/RstarMatlab/coverage.xml&query=round%28//coverage/@line-rate%2A100%29&suffix=%25&label=coverage)](https://mathworks.github.io/RstarMatlab/coverage.html)
 
-[![Open in MATLAB Online](https://www.mathworks.com/images/responsive/global/open-in-matlab-online.svg)](https://matlab.mathworks.com/open/github/v1?repo=ebenetce/RstarMatlab&project=matlab.toml&file=tbx/doc/mfiles/GettingStarted.m)
+[![Open in MATLAB Online](https://www.mathworks.com/images/responsive/global/open-in-matlab-online.svg)](https://matlab.mathworks.com/open/github/v1?repo=mathworks/RstarMatlab&project=matlab.toml&file=tbx/doc/mfiles/GettingStarted.m)
 
 Rstar is a MATLAB&reg; toolbox for estimating the natural rate of interest using
 the Laubach-Williams (LW) and Holston-Laubach-Williams (HLW) models, including
@@ -102,6 +102,25 @@ legend(Location="southwest")
 Create a model with `rstar(modelName, options)` and configuration with
 `rstarOptions(modelName)`. See [Documentation](tbx/doc/index.md) for a complete specification
 
+## Results and interpretation
+
+`results.series` and each `results.stageN.series` provide aligned dates and
+consistent units. Legacy stage fields are retained; see the [results reference](tbx/doc/Results.md).
+Automatic sample bounds remain automatic on model reuse; the effective bounds
+are recorded in `results.options`.
+
+The natural rate is a latent, model-dependent low-frequency estimate, not an
+observable policy target. Filtered estimates use observations through each
+quarter **within the supplied data vintage**; they are not historical real-time
+estimates when the inputs have since been revised. Smoothed estimates also use
+later observations. Identification, constraints and pandemic treatment matter.
+
+The toolbox currently returns point estimates without the NY Fed Monte Carlo
+uncertainty procedure; that feature is deferred. Initial states/covariances
+are model-initialized, not freely supplied by the public API. The optional
+FRED script reconstructs inputs from current observations and may differ from
+the published workbook in data vintage and precision.
+
 ## Test and package
 
 Tests download the current NY Fed workbooks into a temporary cache on first
@@ -144,25 +163,6 @@ Tests use two kinds of reference data:
 - Frozen regression evidence in `tests/fixtures` includes original-LW
   states, likelihoods, and initialization/covariance checks, plus captured
   COVID-adjusted starting fits.
-
-## Results and interpretation
-
-`results.series` and each `results.stageN.series` provide aligned dates and
-consistent units. Legacy stage fields are retained; see the [results reference](tbx/doc/Results.md).
-Automatic sample bounds remain automatic on model reuse; the effective bounds
-are recorded in `results.options`.
-
-The natural rate is a latent, model-dependent low-frequency estimate, not an
-observable policy target. Filtered estimates use observations through each
-quarter **within the supplied data vintage**; they are not historical real-time
-estimates when the inputs have since been revised. Smoothed estimates also use
-later observations. Identification, constraints and pandemic treatment matter.
-
-The toolbox currently returns point estimates without the NY Fed Monte Carlo
-uncertainty procedure; that feature is deferred. Initial states/covariances
-are model-initialized, not freely supplied by the public API. The optional
-FRED script reconstructs inputs from current observations and may differ from
-the published workbook in data vintage and precision.
 
 ## References
 

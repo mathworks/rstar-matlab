@@ -1,11 +1,4 @@
 {
-    "provenance":  {
-                       "run":  "LW-US-strict-2019Q2-verified",
-                       "inputSha256":  "a304c0a8f2ce4f5b788d4470a0c786a0708a5ddf0ba5efe3a8a32faaa48363a0",
-                       "archiveSha256":  "2322f5f7b18f7acbae7d2ebe80da36463eb636a96cc26bceaacdeaa88848aa7c",
-                       "sourceFile":  "LW_replication/unpack.parameters.stage3.R",
-                       "sourceFileSha256":  "194f2fa16d19d64758b36c3d79125e15df10d9c769649733bc8c69c377181edb"
-                   },
     "parameters":  [
                        1.5425273349718385,
                        -0.589336252227714,

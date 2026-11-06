@@ -1,18 +1,4 @@
 {
-  "R_version": "R version 4.4.3 (2025-02-28)",
-  "source_archives": {
-    "LW2023": "1ba210f820932d8d52e26328f7a6d60ef7f018817347adb39199634303a012fb",
-    "HLW2023": "f9c352942ec3b2fb1d8f22bf83afe5ed8472416742a135012e0a7589791129d5",
-    "HLW": "f2c5f2d58be9079f3230e0158611b131b27a168f851798f90c182ee3d2443186"
-  },
-  "input_workbook_hashes": {
-    "LW2023": "a304c0a8f2ce4f5b788d4470a0c786a0708a5ddf0ba5efe3a8a32faaa48363a0",
-    "HLW2023": "120f1587a5501d9623f00fb65e492df714b303559806e60f728bc3e575b5aa46",
-    "HLW": "120f1587a5501d9623f00fb65e492df714b303559806e60f728bc3e575b5aa46"
-  },
-  "driver_sources_unchanged": true,
-  "covariance_fit_intercepted": true,
-  "no_ML_or_filtering_performed": true,
   "cases": [
     {
       "model": "LW2023",
