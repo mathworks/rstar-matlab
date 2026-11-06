@@ -177,6 +177,6 @@ end
 function valid = isQuarterlyDates(dates)
 %isQuarterlyDates Recognize complete, sorted calendar-quarter starts.
 
-valid = isdatetime(dates) && ~any(isnat(dates)) && issorted(dates) && ...
-    isregular(dates, "Quarters") && all(dates == dateshift(dates, "start", "quarter"));
+valid = issorted(dates) && isregular(dates, "Quarters") && ...
+    all(dates == dateshift(dates, "start", "quarter"));
 end
