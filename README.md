@@ -1,4 +1,4 @@
-# Rstar: Natural Rate of Interest Estimation in MATLAB
+# Rstar: Natural Rate of Interest Estimation in MATLABB&reg
 
 [![Rstar CI](https://github.com/mathworks/RstarMatlab/actions/workflows/test.yml/badge.svg)](https://mathworks.github.io/RstarMatlab/results.html)
 [![coverage](https://img.shields.io/badge/dynamic/xml?url=https://mathworks.github.io/RstarMatlab/coverage.xml&query=round%28//coverage/@line-rate%2A100%29&suffix=%25&label=coverage)](https://mathworks.github.io/RstarMatlab/coverage.html)
