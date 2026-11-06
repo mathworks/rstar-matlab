@@ -54,7 +54,7 @@ classdef PrepareQuarterlyDataTest < matlab.unittest.TestCase
             options = rstar.HLW2023Options(SampleStart=datetime(2020, 1, 1));
 
             testCase.verifyError(@() rstar.utils.prepareQuarterlyData(data, options, 8), ...
-                "rstar:utils:prepareQuarterlyData:IrregularDates");
+                "rstar:utils:prepareQuarterlyData:InvalidDates");
         end
 
         function testExplicitSelectionIncludesBothEndpoints(testCase)

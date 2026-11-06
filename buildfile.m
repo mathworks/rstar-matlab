@@ -9,7 +9,7 @@ plan.DefaultTasks = "package";
 plan('check') = CodeIssuesTask(SourceFiles = fullfile('tbx','rstartoolbox'),WarningThreshold = 0);
 plan('test') = TestTask('tests', SourceFiles = fullfile('tbx','rstartoolbox'), ...
     TestResults = fullfile("public","results.html"), ...
-    CodeCoverageResults=[fullfile("public'""coverage.xml"), fullfile("public","coverage.html")]);
+    CodeCoverageResults=[fullfile("public","coverage.xml"), fullfile("public","coverage.html")]);
 % Model-scoped development runs avoid unrelated estimations and coverage.
 plan('testLW') = TestTask('tests', Tag='LW');
 plan('testLW2023') = TestTask('tests', Tag='LW2023');

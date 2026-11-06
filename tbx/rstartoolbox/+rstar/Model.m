@@ -59,7 +59,7 @@ classdef (Abstract) Model < handle
                 end
             end
             dates = data.Properties.RowTimes;
-            if ~isQuarterlyDates(dates)
+            if ~rstar.utils.isQuarterlyDates(dates)
                 error("rstar:Model:InvalidDates", ...
                     "Timetable row times must be sorted, complete, nonmissing calendar-quarter starts.");
             end
@@ -172,11 +172,4 @@ classdef (Abstract) Model < handle
             end
         end
     end
-end
-
-function valid = isQuarterlyDates(dates)
-%isQuarterlyDates Recognize complete, sorted calendar-quarter starts.
-
-valid = issorted(dates) && isregular(dates, "Quarters") && ...
-    all(dates == dateshift(dates, "start", "quarter"));
 end

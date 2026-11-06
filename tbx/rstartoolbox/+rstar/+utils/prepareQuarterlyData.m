@@ -18,25 +18,16 @@ end
 
 date = data.Properties.RowTimes;
 
-if any(ismissing(date))
-    error("rstar:utils:prepareQuarterlyData:MissingDateValue", ...
-        "The date variable must not contain missing values.");
-end
-if ~issorted(date)
-    error("rstar:utils:prepareQuarterlyData:UnsortedDates", ...
-        "The date variable must be sorted in ascending order.");
-end
-if ~isregular(date, "Quarters")
-    error("rstar:utils:prepareQuarterlyData:IrregularDates", ...
-        "The date variable must have one observation per quarter.");
+if ~rstar.utils.isQuarterlyDates(date)
+    error("rstar:utils:prepareQuarterlyData:InvalidDates", ...
+        "Timetable row times must be sorted, complete, nonmissing calendar-quarter starts.");
 end
 
 sampleStart = options.SampleStart;
-if any(date ~= dateshift(date,"start","quarter")) || ...
-        (~isnat(sampleStart) && sampleStart ~= dateshift(sampleStart,"start","quarter")) || ...
+if (~isnat(sampleStart) && sampleStart ~= dateshift(sampleStart,"start","quarter")) || ...
         (~isnat(options.SampleEnd) && options.SampleEnd ~= dateshift(options.SampleEnd,"start","quarter"))
     error("rstar:utils:prepareQuarterlyData:InvalidQuarterStart", ...
-        "Input dates and explicit bounds must identify calendar-quarter starts.");
+        "Explicit bounds must identify calendar-quarter starts.");
 end
 if isnat(sampleStart)
     sampleStart = date(1) + calquarters(numberOfPresampleQuarters);
