@@ -84,7 +84,7 @@ ax.AxesProperties(3).YLimits = [-10,10];
 
 The New York Fed periodically revises the source workbooks. Rerun these
 examples to reproduce the then-current release. Rstar is an independent
-MATLAB implementation; the New York Fed does not distribute or endorse it.
+MATLAB&reg; implementation; the New York Fed does not distribute or endorse it.
 
 ## Estimation settings
 
@@ -111,18 +111,6 @@ constraints and data revisions. A filtered estimate is not necessarily a
 historical real-time estimate: it uses the supplied vintage and fitted parameters.
 Smoothed estimates also use later data. Monte Carlo uncertainty intervals and
 user-supplied per-stage initial moments are not implemented in the public API.
-
-Parallel Computing Toolbox is optional. Enable `UseParallel=true` explicitly
-only after benchmarking your workload; the examples do not start a pool.
-The tested/package runtime is R2026b; rich plain-text live scripts require at
-least R2025a, which is not a claim that all estimator code runs in R2025a.
-Econometrics and Optimization Toolboxes are direct runtime dependencies.
-
-For local packaging, open the project and set `RSTAR` to a valid `vX.Y.Z` tag,
-then run `buildtool package`. DocMaker is installed through `matlab.toml`.
-Test workbook caches live under `fullfile(tempdir,"rstar-test-data")`; move
-the desired cached workbook aside to refresh it, or use a separate cache folder
-with the test-data setup helper. Pin workbook hashes when reproducing a vintage.
 
 ## References
 
