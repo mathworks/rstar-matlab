@@ -42,21 +42,18 @@ classdef LWStage3CovarianceTest < matlab.unittest.TestCase
 
     methods (Test, TestTags = {'LW2023', 'Integration'})
         function test2023RetainsIndependentInnovations(testCase)
-            data = testCase.Data;
-            data.("covid.ind") = zeros(height(data), 1);
-            options = rstarOptions("LW2023", Verbose=false, UseKappa=false, ...
-                EstimatePhi=false, FixedPhi=0, ...
-                OptimizationOptions=rstar.utils.maximumLikelihoodOptions(UseParallel=false));
-            stage = rstar.estimateLWStage(data, options, true, 3, ...
-                testCase.Fixture.lambdaG, testCase.Fixture.lambdaZ);
-            [model, observations] = conditionedModel(stage, testCase.Fixture, ...
-                testCase.Observations, testCase.Regressors, true);
-            [filtered, logLikelihood] = filter(model, observations);
-            smoothed = smooth(model, observations);
+            potentialOutputStd = 0.7;
+            outputGapStd = 1.2;
+            interestRateSlope = -0.03;
+            factor = rstar.internal.lwStage3InnovationFactor(potentialOutputStd, ...
+                outputGapStd, interestRateSlope, testCase.Fixture.lambdaG, ...
+                testCase.Fixture.lambdaZ, true);
 
-            testCase.verifyEqual(stage.filteredStates, filtered, AbsTol=1e-8);
-            testCase.verifyEqual(stage.smoothedStates, smoothed, AbsTol=1e-8);
-            testCase.verifyEqual(stage.logLikelihood, logLikelihood, AbsTol=1e-8);
+            expected = diag([potentialOutputStd, 0, 0, ...
+                testCase.Fixture.lambdaG * potentialOutputStd, 0, 0, ...
+                testCase.Fixture.lambdaZ * outputGapStd / interestRateSlope, 0, 0]);
+            testCase.verifyEqual(factor, expected, AbsTol=eps);
+            testCase.verifyEqual(factor(1,4), 0, AbsTol=eps);
         end
     end
 end

@@ -466,14 +466,8 @@ if usesCovidAdjustments
     A(9, 8) = 1;
 end
 
-B = diag([potentialOutputStd, zeros(1, numberOfStates - 1)]);
-B(4, 4) = lambdaG * potentialOutputStd;
-if ~usesCovidAdjustments
-    % Original LW shares the growth shock with potential output, so B*B' has Q(1, 4).
-    B(1, 4) = B(4, 4);
-end
-zStateIndex = 6 + usesCovidAdjustments;
-B(zStateIndex, zStateIndex) = lambdaZ * outputGapStd / interestRateSlope;
+B = rstar.internal.lwStage3InnovationFactor(potentialOutputStd, outputGapStd, ...
+    interestRateSlope, lambdaG, lambdaZ, usesCovidAdjustments);
 
 if usesCovidAdjustments
     C = [1, -outputLag1, -outputLag2, 0, ...
