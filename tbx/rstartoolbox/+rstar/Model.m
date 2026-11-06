@@ -79,45 +79,45 @@ classdef (Abstract) Model < handle
             previousOptions = obj.EstimationOptions;
             obj.EstimationOptions = obj.Options;
             try
-            estimationData = obj.prepareData(data);
+                estimationData = obj.prepareData(data);
 
-            obj.logStageStart(1);
-            phase = 1;
-            stage1 = obj.estimateStage1(estimationData);
-            lambdaG = obj.estimateLambdaG(stage1);
-            obj.logStageComplete(1, stage1.logLikelihood, lambdaG);
+                obj.logStageStart(1);
+                phase = 1;
+                stage1 = obj.estimateStage1(estimationData);
+                lambdaG = obj.estimateLambdaG(stage1);
+                obj.logStageComplete(1, stage1.logLikelihood, lambdaG);
 
-            obj.logStageStart(2);
-            phase = 2;
-            stage2 = obj.estimateStage2(estimationData, lambdaG);
-            lambdaZ = obj.estimateLambdaZ(stage2);
-            obj.logStageComplete(2, stage2.logLikelihood, lambdaZ);
+                obj.logStageStart(2);
+                phase = 2;
+                stage2 = obj.estimateStage2(estimationData, lambdaG);
+                lambdaZ = obj.estimateLambdaZ(stage2);
+                obj.logStageComplete(2, stage2.logLikelihood, lambdaZ);
 
-            obj.logStageStart(3);
-            phase = 3;
-            stage3 = obj.estimateStage3(estimationData, lambdaG, lambdaZ);
-            obj.logStageComplete(3, stage3.logLikelihood);
+                obj.logStageStart(3);
+                phase = 3;
+                stage3 = obj.estimateStage3(estimationData, lambdaG, lambdaZ);
+                obj.logStageComplete(3, stage3.logLikelihood);
 
-            result = struct("stage1", stage1, "stage2", stage2, ...
-                "stage3", stage3, "lambdaG", lambdaG, "lambdaZ", lambdaZ);
-            result.model = obj.Name;
-            result.options = obj.EstimationOptions;
-            % Lightweight custom workflow models may return diagnostics only.
-            if isfield(stage3,"theta")
-                for stageNumber = 1:3
-                    stageName = "stage"+stageNumber;
-                    result.(stageName) = rstar.internal.describeStage( ...
-                        result.(stageName),estimationData,obj.Name,stageNumber);
+                result = struct("stage1", stage1, "stage2", stage2, ...
+                    "stage3", stage3, "lambdaG", lambdaG, "lambdaZ", lambdaZ);
+                result.model = obj.Name;
+                result.options = obj.EstimationOptions;
+                % Lightweight custom workflow models may return diagnostics only.
+                if isfield(stage3,"theta")
+                    for stageNumber = 1:3
+                        stageName = "stage"+stageNumber;
+                        result.(stageName) = rstar.internal.describeStage( ...
+                            result.(stageName),estimationData,obj.Name,stageNumber);
+                    end
+                    result.series = result.stage3.series;
                 end
-                result.series = result.stage3.series;
-            end
 
-            obj.Data = data;
-            obj.Result = result;
-            obj.Stage1 = result.stage1;
-            obj.Stage2 = result.stage2;
-            obj.Stage3 = result.stage3;
-            obj.IsEstimated = true;
+                obj.Data = data;
+                obj.Result = result;
+                obj.Stage1 = result.stage1;
+                obj.Stage2 = result.stage2;
+                obj.Stage3 = result.stage3;
+                obj.IsEstimated = true;
             catch exception
                 obj.EstimationOptions = previousOptions;
                 if strcmp(exception.identifier,"rstar:estimation:UnsuccessfulOptimization")

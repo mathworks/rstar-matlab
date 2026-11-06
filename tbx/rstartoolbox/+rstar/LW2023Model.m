@@ -21,6 +21,7 @@ classdef LW2023Model < rstar.Model
     end
 
     methods (Access = protected)
+
         function validateData(obj, data)
             requiredVariables = ["gdp.log", "inflation", ...
                 "inflation.expectations", "oil.price.inflation", ...
@@ -44,5 +45,7 @@ classdef LW2023Model < rstar.Model
         function stage = estimateStage3(obj, data, lambdaG, lambdaZ)
             stage = rstar.estimateLWStage(data, obj.EstimationOptions, true, 3, lambdaG, lambdaZ);
         end
+
     end
+    
 end
