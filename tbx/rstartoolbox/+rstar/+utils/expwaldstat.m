@@ -2,8 +2,9 @@ function [lambda, exponentialWald, lambdaIndex] = expwaldstat(response, predicto
 %expwaldstat Estimate a signal-to-noise ratio from an exponential-Wald statistic.
 %
 %   lambda = rstar.utils.expwaldstat(response, predictors) computes the
-%   Stock-Watson (1998) exponential-Wald statistic over all admissible
-%   break dates and maps it to its median-unbiased signal-to-noise estimate.
+%   Stock-Watson (1998) exponential-Wald statistic for a mean shift over
+%   all break dates 4..n-4 and maps it to its median-unbiased signal-to-noise
+%   estimate. Predictors must include an intercept column, if needed.
 %
 %   lambda = rstar.utils.expwaldstat(..., Weights=weights) uses weighted
 %   least squares. Scale controls the denominator used to convert the
@@ -54,13 +55,13 @@ weightedBreaks = rootWeights .* breakRegressors;
 residualResponse = weightedResponse - orthogonal*(orthogonal' * weightedResponse);
 residualBreaks = weightedBreaks - orthogonal*(orthogonal' * weightedBreaks);
 breakSumSquares = sum(residualBreaks.^2, 1);
-rankThreshold = eps(max(1,norm(weightedPredictors,"fro"))) * ...
-    max(size(weightedPredictors));
-if any(sqrt(breakSumSquares) <= rankThreshold)
+rawBreakSumSquares = sum(weightedBreaks.^2, 1);
+if any(breakSumSquares <= numberOfPeriods * eps * rawBreakSumSquares)
     error("rstar:utils:expwaldstat:RankDeficient", ...
         "The predictors and break indicator must have full column rank at every tested break.");
 end
 
+% Frisch-Waugh-Lovell reduces each break regression to one residualized dummy.
 breakCoefficients = (residualBreaks' * residualResponse) ./ breakSumSquares';
 weightedResiduals = residualResponse - residualBreaks .* breakCoefficients';
 residualSumSquares = sum(weightedResiduals.^2, 1);
@@ -73,7 +74,7 @@ statistics = breakCoefficients ./ sqrt((residualSumSquares' / degreesOfFreedom) 
 
 logTerms = statistics.^2 / 2;
 maximumLogTerm = max(logTerms);
-exponentialWald = maximumLogTerm + log(mean(exp(logTerms-maximumLogTerm)));
+exponentialWald = maximumLogTerm + log(mean(exp(logTerms - maximumLogTerm)));
 criticalValues = [0.426, 0.476, 0.516, 0.661, 0.826, 1.111, ...
     1.419, 1.762, 2.355, 2.91, 3.413, 3.868, 4.925, 5.684, ...
     6.670, 7.690, 8.477, 9.191, 10.693, 12.024, 13.089, ...
