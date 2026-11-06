@@ -30,39 +30,46 @@ if numberOfPeriods < 8
         "At least eight observations are required for the break-date grid.");
 end
 
-statistics = zeros(numberOfPeriods - 7, 1);
 rootWeights = sqrt(options.Weights);
 weightedResponse = rootWeights .* response;
-numberOfCoefficients = size(predictors,2) + 1;
+weightedPredictors = rootWeights .* predictors;
+numberOfPredictors = size(predictors,2);
+numberOfCoefficients = numberOfPredictors + 1;
 degreesOfFreedom = sum(options.Weights) - numberOfCoefficients;
 if degreesOfFreedom <= 0 || numberOfPeriods <= numberOfCoefficients
     error("rstar:utils:expwaldstat:InsufficientDegreesOfFreedom", ...
         "The reference variance denominator sum(Weights)-p must be positive and n must exceed p.");
 end
+
+[orthogonal, triangular] = qr(weightedPredictors, 0);
+if rank(triangular) < numberOfPredictors
+    error("rstar:utils:expwaldstat:RankDeficient", ...
+        "The predictors and break indicator must have full column rank at every tested break.");
+end
+
 zeroResidualThreshold = eps(max(1,norm(weightedResponse)))*numberOfPeriods;
 timeIndex = (1:numberOfPeriods)';
-for breakIndex = 4:(numberOfPeriods - 4)
-    breakRegressor = double(timeIndex > breakIndex);
-    design = [predictors, breakRegressor];
-    weightedDesign = rootWeights .* design;
-    [orthogonal, triangular] = qr(weightedDesign,0);
-    if rank(triangular) < size(design,2)
-        error("rstar:utils:expwaldstat:RankDeficient", ...
-            "The predictors and break indicator must have full column rank at every tested break.");
-    end
-    coefficients = triangular \ (orthogonal' * weightedResponse);
-    residuals = response - design * coefficients;
-    residualVariance = sum(options.Weights .* residuals.^2) / ...
-        degreesOfFreedom;
-    if norm(rootWeights .* residuals) <= zeroResidualThreshold
-        error("rstar:utils:expwaldstat:ZeroResidualVariance", ...
-            "A break regression has zero residual variance; its Wald statistic is undefined.");
-    end
-    % Only the last diagonal element of (X'WX)^-1 is needed.
-    varianceDirection = triangular' \ [zeros(size(design,2)-1,1);1];
-    statistics(breakIndex - 3) = coefficients(end) / ...
-        sqrt(residualVariance * sum(varianceDirection.^2));
+breakRegressors = double(timeIndex > (4:numberOfPeriods-4));
+weightedBreaks = rootWeights .* breakRegressors;
+residualResponse = weightedResponse - orthogonal*(orthogonal' * weightedResponse);
+residualBreaks = weightedBreaks - orthogonal*(orthogonal' * weightedBreaks);
+breakSumSquares = sum(residualBreaks.^2, 1);
+rankThreshold = eps(max(1,norm(weightedPredictors,"fro"))) * ...
+    max(size(weightedPredictors));
+if any(sqrt(breakSumSquares) <= rankThreshold)
+    error("rstar:utils:expwaldstat:RankDeficient", ...
+        "The predictors and break indicator must have full column rank at every tested break.");
 end
+
+breakCoefficients = (residualBreaks' * residualResponse) ./ breakSumSquares';
+weightedResiduals = residualResponse - residualBreaks .* breakCoefficients';
+residualSumSquares = sum(weightedResiduals.^2, 1);
+if any(sqrt(residualSumSquares) <= zeroResidualThreshold)
+    error("rstar:utils:expwaldstat:ZeroResidualVariance", ...
+        "A break regression has zero residual variance; its Wald statistic is undefined.");
+end
+statistics = breakCoefficients ./ sqrt((residualSumSquares' / degreesOfFreedom) ./ ...
+    breakSumSquares');
 
 logTerms = statistics.^2 / 2;
 maximumLogTerm = max(logTerms);
