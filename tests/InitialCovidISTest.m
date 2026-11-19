@@ -10,8 +10,16 @@ classdef InitialCovidISTest < matlab.unittest.TestCase
         function loadSourceEvidence(testCase)
             folder = fullfile(fileparts(mfilename("fullpath")), "fixtures");
             testCase.Fixture = jsondecode(fileread(fullfile(folder,"covid-initialization.json")));
-            testCase.LWInput = readtable(fullfile(folder,"LW2023-input.csv"),VariableNamingRule="preserve");
-            testCase.HLWInput = readtable(fullfile(folder,"HLW2023-input.csv"),VariableNamingRule="preserve");
+            lwi = readtimetable('https://www.newyorkfed.org/medialibrary/media/research/economists/williams/data/Laubach_Williams_current_estimates.xlsx', ...
+                'Sheet','input data', VariableNamingRule = 'preserve');
+            lwi( lwi.Date > datetime(2026,4,1) , :) = [];
+            testCase.LWInput = lwi;
+
+            hlwi = readtimetable('https://www.newyorkfed.org/medialibrary/media/research/economists/williams/data/Holston_Laubach_Williams_current_estimates.xlsx', ...
+                'Sheet','US input data', VariableNamingRule = 'preserve');
+            hlwi( hlwi.date > datetime(2026,4,1) , :) = [];
+            
+            testCase.HLWInput = hlwi;
         end
     end
     methods (Test, TestTags = {'LW2023', 'Initialization', 'Unit'})
