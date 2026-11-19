@@ -17,8 +17,12 @@ classdef LWStage3CovarianceTest < matlab.unittest.TestCase
                 "lw-stage3-covariance-2019q2.json")));
             testCase.Observations = readmatrix(fullfile(folder, "lw-stage3-2019q2-observations.csv"));
             testCase.Regressors = readmatrix(fullfile(folder, "lw-stage3-2019q2-regressors.csv"));
-            testCase.Data = readtimetable(fullfile(folder, "lw-stage3-2019q2-input.csv"), ...
-                RowTimes="date", VariableNamingRule="preserve");
+
+            data = readtimetable('https://www.newyorkfed.org/medialibrary/media/research/economists/williams/data/Laubach_Williams_current_estimates.xlsx', ...
+                'Sheet','input data', VariableNamingRule = 'preserve');
+            data( data.Date > datetime(2019,4,1) , :) = [];
+            data.("covid.ind") = [];
+            testCase.Data = data;
         end
     end
 
