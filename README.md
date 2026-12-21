@@ -93,10 +93,10 @@ legend(Location="southwest")
 
 | Model | Description |
 | --- | --- |
-| `LW` | Original Laubach-Williams model |
-| `HLW` | Original Holston-Laubach-Williams model |
-| `LW2023` | COVID-adjusted Laubach-Williams model |
-| `HLW2023` | COVID-adjusted Holston-Laubach-Williams model |
+| [`LW`](https://github.com/mathworks/rstar-matlab/blob/main/tbx/doc/LW.md) | Original Laubach-Williams model |
+| [`HLW`](https://github.com/mathworks/rstar-matlab/blob/main/tbx/doc/HLW.md) | Original Holston-Laubach-Williams model |
+| [`LW2023`](https://github.com/mathworks/rstar-matlab/blob/main/tbx/doc/LW2023.md) | COVID-adjusted Laubach-Williams model |
+| [`HLW2023`](https://github.com/mathworks/rstar-matlab/blob/main/tbx/doc/HLW2023.md) | COVID-adjusted Holston-Laubach-Williams model |
 
 Create a model with `rstar(modelName, options)` and configuration with
 `rstarOptions(modelName)`. See [Documentation](tbx/doc/index.md) for a complete specification
