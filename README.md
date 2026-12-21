@@ -1,9 +1,9 @@
 # Rstar: Natural Rate of Interest Estimation
 
-[![Rstar CI](https://github.com/mathworks/RstarMatlab/actions/workflows/test.yml/badge.svg)](https://mathworks.github.io/RstarMatlab/results.html)
-[![coverage](https://img.shields.io/badge/dynamic/xml?url=https://mathworks.github.io/RstarMatlab/coverage.xml&query=round%28//coverage/@line-rate%2A100%29&suffix=%25&label=coverage)](https://mathworks.github.io/RstarMatlab/coverage.html)
+[![Rstar CI](https://github.com/mathworks/rstar-matlab/actions/workflows/test.yml/badge.svg)](https://mathworks.github.io/rstar-matlab/results.html)
+[![coverage](https://img.shields.io/badge/dynamic/xml?url=https://mathworks.github.io/rstar-matlab/coverage.xml&query=round%28//coverage/@line-rate%2A100%29&suffix=%25&label=coverage)](https://mathworks.github.io/rstar-matlab/coverage.html)
 
-[![Open in MATLAB Online](https://www.mathworks.com/images/responsive/global/open-in-matlab-online.svg)](https://matlab.mathworks.com/open/github/v1?repo=mathworks/RstarMatlab&project=matlab.toml&file=tbx/doc/mfiles/GettingStarted.m)
+[![Open in MATLAB Online](https://www.mathworks.com/images/responsive/global/open-in-matlab-online.svg)](https://matlab.mathworks.com/open/github/v1?repo=mathworks/rstar-matlab&project=matlab.toml&file=tbx/doc/mfiles/GettingStarted.m)
 
 Rstar is a MATLAB&reg; toolbox for estimating the natural rate of interest using
 the Laubach-Williams (LW) and Holston-Laubach-Williams (HLW) models, including
@@ -33,7 +33,7 @@ setSecret("FREDKEY", "your-fred-api-key")
 ## Install
 
 
-1. **Download** the [latest release](https://github.com/mathworks/RstarMatlab/releases/latest/download/Rstar.mltbx), or pick an older version from the [releases page](https://github.com/mathworks/RstarMatlab/releases).
+1. **Download** the [latest release](https://github.com/mathworks/rstar-matlab/releases/latest/download/Rstar.mltbx), or pick an older version from the [releases page](https://github.com/mathworks/rstar-matlab/releases).
 
 2. **Install** the toolbox by double-clicking `Rstar.mltbx`, or from the MATLAB command window (with the file in your current folder):
 
