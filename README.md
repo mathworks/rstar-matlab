@@ -1,9 +1,8 @@
 # Rstar: Natural Rate of Interest Estimation
 
+[![Open in MATLAB Online](https://www.mathworks.com/images/responsive/global/open-in-matlab-online.svg)](https://matlab.mathworks.com/open/github/v1?repo=mathworks/rstar-matlab&project=matlab.toml&file=tbx/doc/mfiles/GettingStarted.m)
 [![Rstar CI](https://github.com/mathworks/rstar-matlab/actions/workflows/test.yml/badge.svg)](https://mathworks.github.io/rstar-matlab/results.html)
 [![coverage](https://img.shields.io/badge/dynamic/xml?url=https://mathworks.github.io/rstar-matlab/coverage.xml&query=round%28//coverage/@line-rate%2A100%29&suffix=%25&label=coverage)](https://mathworks.github.io/rstar-matlab/coverage.html)
-
-[![Open in MATLAB Online](https://www.mathworks.com/images/responsive/global/open-in-matlab-online.svg)](https://matlab.mathworks.com/open/github/v1?repo=mathworks/rstar-matlab&project=matlab.toml&file=tbx/doc/mfiles/GettingStarted.m)
 
 Rstar is a MATLAB&reg; toolbox for estimating the natural rate of interest using
 the Laubach-Williams (LW) and Holston-Laubach-Williams (HLW) models, including
